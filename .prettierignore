@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+cdk.out
+package-lock.json
+CLAUDE.md
+PROMPT_INICIAL.md
+.claude
