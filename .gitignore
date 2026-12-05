@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+cdk.out/
+*.tsbuildinfo
+
+# Tests
+coverage/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local AI assistant files (not part of the deliverable)
+CLAUDE.md
+PROMPT_INICIAL.md
+.claude/
