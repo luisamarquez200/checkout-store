@@ -12,12 +12,22 @@ export const andThen = <T, U, E, F>(
   fn: (value: T) => Result<U, F>,
 ): Result<U, E | F> => (result.ok ? fn(result.value) : result);
 
-export const combine = <T, E>(results: readonly Result<T, E[]>[]): Result<T[], E[]> => {
-  const values: T[] = [];
-  const errors: E[] = [];
+type ValuesOf<R extends readonly Result<unknown, unknown>[]> = {
+  [K in keyof R]: R[K] extends Result<infer T, unknown> ? T : never;
+};
+
+type ErrorItemOf<R extends readonly Result<unknown, unknown[]>[]> =
+  R[number] extends Result<unknown, (infer E)[]> ? E : never;
+
+/** Collects every value, or every error when at least one result failed. */
+export const combine = <const R extends readonly Result<unknown, unknown[]>[]>(
+  results: R,
+): Result<ValuesOf<R>, ErrorItemOf<R>[]> => {
+  const values: unknown[] = [];
+  const errors: unknown[] = [];
   for (const result of results) {
     if (result.ok) values.push(result.value);
     else errors.push(...result.error);
   }
-  return errors.length > 0 ? err(errors) : ok(values);
+  return errors.length > 0 ? err(errors as ErrorItemOf<R>[]) : ok(values as ValuesOf<R>);
 };

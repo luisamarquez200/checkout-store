@@ -44,9 +44,7 @@ describe('Result', () => {
     });
 
     it('collects every error when some fail', () => {
-      expect(combine<number, string>([ok(1), err(['a']), err(['b', 'c'])])).toEqual(
-        err(['a', 'b', 'c']),
-      );
+      expect(combine([ok(1), err(['a']), err(['b', 'c'])])).toEqual(err(['a', 'b', 'c']));
     });
   });
 });
