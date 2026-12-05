@@ -1,3 +1,4 @@
+import type { InvalidInputError } from './domain-error';
 import { err, ok, type Result } from './result';
 
 export type FieldValidation<T> = Result<T, string[]>;
@@ -41,3 +42,6 @@ export const validateIntegerInRange = (
   }
   return ok(value);
 };
+
+export const toFieldValidation = <T>(result: Result<T, InvalidInputError>): FieldValidation<T> =>
+  result.ok ? result : err(result.error.details);

@@ -1,5 +1,11 @@
+import { invalidInput } from './domain-error';
 import { err, ok } from './result';
-import { validateIntegerInRange, validatePattern, validateText } from './validation';
+import {
+  toFieldValidation,
+  validateIntegerInRange,
+  validatePattern,
+  validateText,
+} from './validation';
 
 describe('validation helpers', () => {
   describe('validateText', () => {
@@ -43,6 +49,16 @@ describe('validation helpers', () => {
       expect(validateIntegerInRange('qty', value, rule)).toEqual(
         err(['qty must be an integer between 1 and 3']),
       );
+    });
+  });
+
+  describe('toFieldValidation', () => {
+    it('keeps a success', () => {
+      expect(toFieldValidation(ok(1))).toEqual(ok(1));
+    });
+
+    it('unwraps the details of an invalid input error', () => {
+      expect(toFieldValidation(err(invalidInput(['a', 'b'])))).toEqual(err(['a', 'b']));
     });
   });
 });
