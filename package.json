@@ -6,7 +6,8 @@
     "node": ">=24"
   },
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "infra"
   ],
   "scripts": {
     "lint": "eslint .",

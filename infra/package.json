@@ -1,0 +1,20 @@
+{
+  "name": "@checkout-store/infra",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "synth": "cdk synth",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy --all"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "aws-cdk": "^2.1149.0",
+    "tsx": "^4.23.15"
+  }
+}
