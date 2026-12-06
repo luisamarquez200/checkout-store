@@ -7,7 +7,11 @@ const config: Config = {
   moduleFileExtensions: ['ts', 'js', 'json'],
   testRegex: '.*\\.(spec|e2e-spec)\\.ts$',
   transform: {
-    '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.json' }],
+    '^.+\\.ts$': [
+      'ts-jest',
+      // Full type information lets decorator metadata reference classes directly.
+      { tsconfig: 'tsconfig.spec.json', diagnostics: { ignoreCodes: [151002] } },
+    ],
   },
   collectCoverageFrom: ['src/**/*.ts', '!src/main.ts', '!src/**/*.module.ts'],
   coverageDirectory: 'coverage',

@@ -11,8 +11,14 @@ const STATUS_BY_ERROR: Record<DomainError['type'], HttpStatus> = {
   INFRASTRUCTURE_ERROR: HttpStatus.INTERNAL_SERVER_ERROR,
 };
 
+const messageOf = (error: DomainError): string | string[] => {
+  if (error.type === 'INVALID_INPUT') return error.details;
+  if (error.type === 'INFRASTRUCTURE_ERROR') return 'Unexpected error';
+  return error.message;
+};
+
 export const toHttpException = (error: DomainError): HttpException => {
-  const message = error.type === 'INVALID_INPUT' ? error.details : error.message;
+  const message = messageOf(error);
   return new HttpException({ code: error.type, message }, STATUS_BY_ERROR[error.type]);
 };
 

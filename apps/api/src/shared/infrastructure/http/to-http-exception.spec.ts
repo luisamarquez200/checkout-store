@@ -30,6 +30,13 @@ describe('toHttpException', () => {
     });
   });
 
+  it('hides infrastructure details', () => {
+    expect(toHttpException(infrastructureError('table x failed')).getResponse()).toEqual({
+      code: 'INFRASTRUCTURE_ERROR',
+      message: 'Unexpected error',
+    });
+  });
+
   it('exposes the error message otherwise', () => {
     expect(toHttpException(notFound('Product', 'p-1')).getResponse()).toEqual({
       code: 'NOT_FOUND',

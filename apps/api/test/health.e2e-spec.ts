@@ -1,44 +1,26 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AppModule } from '../src/app.module';
-import { configureApp } from '../src/app.setup';
+import { createTestApp } from './support/test-app';
 
-describe('GET /api/v1/health', () => {
+describe('health and unknown routes (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = configureApp(moduleRef.createNestApplication());
-    await app.init();
+    app = await createTestApp([]);
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  it('returns ok status', async () => {
+  it('GET /api/v1/health returns ok status', async () => {
     const response = await request(app.getHttpServer()).get('/api/v1/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
   });
-});
 
-describe('unknown routes', () => {
-  let app: INestApplication;
-
-  beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = configureApp(moduleRef.createNestApplication());
-    await app.init();
-  });
-
-  afterAll(async () => {
-    await app.close();
-  });
-
-  it('answer with the uniform error shape', async () => {
+  it('answers unknown routes with the uniform error shape', async () => {
     const response = await request(app.getHttpServer()).get('/api/v1/nope');
 
     expect(response.status).toBe(404);

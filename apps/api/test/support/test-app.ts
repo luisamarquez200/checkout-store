@@ -1,0 +1,34 @@
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
+import type { AppConfig } from '../../src/config/app-config';
+
+export const TEST_CONFIG: AppConfig = {
+  port: 0,
+  corsOrigins: ['http://localhost:5173'],
+  fees: { baseFeeInCents: 500_000, deliveryFeeInCents: 800_000 },
+  dynamo: { region: 'us-east-1', endpoint: 'http://localhost:8000', tablePrefix: 'test' },
+  paymentGateway: {
+    baseUrl: 'https://gateway.test/v1',
+    publicKey: 'pub_test_x',
+    privateKey: 'prv_test_x',
+    integritySecret: 'test_integrity_x',
+    eventsSecret: 'test_events_x',
+    timeoutMs: 1000,
+  },
+};
+
+/** Boots the real Nest application with the given ports replaced by test doubles. */
+export const createTestApp = async (
+  overrides: [token: symbol, value: unknown][],
+): Promise<INestApplication> => {
+  let builder = Test.createTestingModule({ imports: [AppModule.forRoot(TEST_CONFIG)] });
+  for (const [token, value] of overrides) {
+    builder = builder.overrideProvider(token).useValue(value);
+  }
+  const moduleRef = await builder.compile();
+  const app = configureApp(moduleRef.createNestApplication());
+  await app.init();
+  return app;
+};
