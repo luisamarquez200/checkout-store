@@ -1,0 +1,139 @@
+import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
+import { Module } from '@nestjs/common';
+import { APP_CONFIG, type AppConfig } from '../../config/app-config';
+import type { TableNames } from '../../shared/infrastructure/dynamodb/tables';
+import { createReferenceGenerator } from '../../shared/infrastructure/random-ids';
+import {
+  CLOCK,
+  DYNAMODB_CLIENT,
+  ID_GENERATOR,
+  TABLE_NAMES,
+} from '../../shared/infrastructure/tokens';
+import type { Clock } from '../../shared/ports/clock.port';
+import type { IdGenerator } from '../../shared/ports/id-generator.port';
+import { CUSTOMER_REPOSITORY } from '../customers/customers.tokens';
+import { CustomersModule } from '../customers/customers.module';
+import type { CustomerRepositoryPort } from '../customers/domain/customer-repository.port';
+import type { ProductRepositoryPort } from '../products/domain/product-repository.port';
+import { ProductsModule } from '../products/products.module';
+import { PRODUCT_REPOSITORY } from '../products/products.tokens';
+import { CreateTransactionUseCase } from './application/create-transaction.use-case';
+import { FinalizeTransactionUseCase } from './application/finalize-transaction.use-case';
+import { GetTransactionStatusUseCase } from './application/get-transaction-status.use-case';
+import { ProcessPaymentEventUseCase } from './application/process-payment-event.use-case';
+import type { OrderFulfillmentPort } from './domain/order-fulfillment.port';
+import type { PaymentGatewayPort } from './domain/payment-gateway.port';
+import type { ReferenceGenerator } from './domain/reference-generator.port';
+import type { TransactionRepositoryPort } from './domain/transaction-repository.port';
+import { PaymentWebhooksController } from './infrastructure/http/payment-webhooks.controller';
+import { TransactionsController } from './infrastructure/http/transactions.controller';
+import { HttpPaymentGateway } from './infrastructure/payment-gateway/http-payment-gateway';
+import { PaymentEventVerifier } from './infrastructure/payment-gateway/payment-event-verifier';
+import { DynamoOrderFulfillment } from './infrastructure/persistence/dynamo-order-fulfillment';
+import { DynamoTransactionRepository } from './infrastructure/persistence/dynamo-transaction.repository';
+import {
+  ORDER_FULFILLMENT,
+  PAYMENT_EVENT_VERIFIER,
+  PAYMENT_GATEWAY,
+  REFERENCE_GENERATOR,
+  TRANSACTION_REPOSITORY,
+} from './transactions.tokens';
+
+@Module({
+  imports: [ProductsModule, CustomersModule],
+  controllers: [TransactionsController, PaymentWebhooksController],
+  providers: [
+    {
+      provide: TRANSACTION_REPOSITORY,
+      useFactory: (client: DynamoDBDocumentClient, tables: TableNames) =>
+        new DynamoTransactionRepository(client, tables.transactions),
+      inject: [DYNAMODB_CLIENT, TABLE_NAMES],
+    },
+    {
+      provide: ORDER_FULFILLMENT,
+      useFactory: (client: DynamoDBDocumentClient, tables: TableNames) =>
+        new DynamoOrderFulfillment(client, tables),
+      inject: [DYNAMODB_CLIENT, TABLE_NAMES],
+    },
+    {
+      provide: PAYMENT_GATEWAY,
+      useFactory: (config: AppConfig) => new HttpPaymentGateway(config.paymentGateway),
+      inject: [APP_CONFIG],
+    },
+    {
+      provide: PAYMENT_EVENT_VERIFIER,
+      useFactory: (config: AppConfig) =>
+        new PaymentEventVerifier(config.paymentGateway.eventsSecret),
+      inject: [APP_CONFIG],
+    },
+    {
+      provide: REFERENCE_GENERATOR,
+      useFactory: (clock: Clock) => createReferenceGenerator(clock),
+      inject: [CLOCK],
+    },
+    {
+      provide: FinalizeTransactionUseCase,
+      useFactory: (
+        transactions: TransactionRepositoryPort,
+        fulfillment: OrderFulfillmentPort,
+        ids: IdGenerator,
+        clock: Clock,
+      ) => new FinalizeTransactionUseCase(transactions, fulfillment, ids, clock),
+      inject: [TRANSACTION_REPOSITORY, ORDER_FULFILLMENT, ID_GENERATOR, CLOCK],
+    },
+    {
+      provide: CreateTransactionUseCase,
+      useFactory: (
+        products: ProductRepositoryPort,
+        customers: CustomerRepositoryPort,
+        transactions: TransactionRepositoryPort,
+        paymentGateway: PaymentGatewayPort,
+        finalizeTransaction: FinalizeTransactionUseCase,
+        ids: IdGenerator,
+        references: ReferenceGenerator,
+        clock: Clock,
+        config: AppConfig,
+      ) =>
+        new CreateTransactionUseCase({
+          products,
+          customers,
+          transactions,
+          paymentGateway,
+          finalizeTransaction,
+          ids,
+          references,
+          clock,
+          fees: config.fees,
+        }),
+      inject: [
+        PRODUCT_REPOSITORY,
+        CUSTOMER_REPOSITORY,
+        TRANSACTION_REPOSITORY,
+        PAYMENT_GATEWAY,
+        FinalizeTransactionUseCase,
+        ID_GENERATOR,
+        REFERENCE_GENERATOR,
+        CLOCK,
+        APP_CONFIG,
+      ],
+    },
+    {
+      provide: GetTransactionStatusUseCase,
+      useFactory: (
+        transactions: TransactionRepositoryPort,
+        paymentGateway: PaymentGatewayPort,
+        finalizeTransaction: FinalizeTransactionUseCase,
+      ) => new GetTransactionStatusUseCase(transactions, paymentGateway, finalizeTransaction),
+      inject: [TRANSACTION_REPOSITORY, PAYMENT_GATEWAY, FinalizeTransactionUseCase],
+    },
+    {
+      provide: ProcessPaymentEventUseCase,
+      useFactory: (
+        transactions: TransactionRepositoryPort,
+        finalizeTransaction: FinalizeTransactionUseCase,
+      ) => new ProcessPaymentEventUseCase(transactions, finalizeTransaction),
+      inject: [TRANSACTION_REPOSITORY, FinalizeTransactionUseCase],
+    },
+  ],
+})
+export class TransactionsModule {}
