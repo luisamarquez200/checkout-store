@@ -1,93 +1,104 @@
 import {
-  buildTransaction,
-  mockPaymentGateway,
-  mockTransactionRepository,
-} from '../../../../test/fixtures/transactions';
-import { infrastructureError, notFound, paymentGatewayError } from '../../../shared/domain-error';
-import { err, ok } from '../../../shared/result';
+  FulfillmentStatus,
+  type Transaction,
+  TransactionStatus,
+} from '@modules/transactions/domain/transaction.entity';
+import { infrastructureError, notFound, PaymentGatewayErrorKind } from '@shared/domain-error';
+import { err, ok } from '@shared/result';
+import { TRANSACTION_ID } from '@test/builders/delivery.builder';
+import { aProduct } from '@test/builders/product.builder';
+import { aTransaction } from '@test/builders/transaction.builder';
+import { FakePaymentGateway } from '@test/fakes/fake-payment-gateway';
+import { InMemoryDeliveryRepository } from '@test/fakes/in-memory-delivery.repository';
+import { InMemoryOrderFulfillment } from '@test/fakes/in-memory-order-fulfillment';
+import { InMemoryProductRepository } from '@test/fakes/in-memory-product.repository';
+import { InMemoryTransactionRepository } from '@test/fakes/in-memory-transaction.repository';
+import { fixedClock, LATER, sequentialIds } from '@test/support/time';
+import { FinalizeTransactionUseCase } from './finalize-transaction.use-case';
 import { GetTransactionStatusUseCase } from './get-transaction-status.use-case';
 
+const setup = (transaction: Transaction = aTransaction().withExternalId().build()) => {
+  const products = new InMemoryProductRepository([aProduct().build()]);
+  const transactions = new InMemoryTransactionRepository([transaction]);
+  const fulfillment = new InMemoryOrderFulfillment(
+    products,
+    transactions,
+    new InMemoryDeliveryRepository(),
+  );
+  const finalize = new FinalizeTransactionUseCase(
+    transactions,
+    fulfillment,
+    sequentialIds(),
+    fixedClock(LATER),
+  );
+  const gateway = new FakePaymentGateway();
+  const useCase = new GetTransactionStatusUseCase(transactions, gateway, finalize);
+  return { transactions, gateway, useCase };
+};
+
 describe('GetTransactionStatusUseCase', () => {
-  const pending = buildTransaction({ externalId: 'ext-1' });
-
-  const setup = () => {
-    const transactions = mockTransactionRepository();
-    const paymentGateway = mockPaymentGateway();
-    const finalizeTransaction = { execute: jest.fn() };
-    transactions.findById.mockResolvedValue(ok(pending));
-    const useCase = new GetTransactionStatusUseCase(
-      transactions,
-      paymentGateway,
-      finalizeTransaction,
-    );
-    return { transactions, paymentGateway, finalizeTransaction, useCase };
-  };
-
   it('returns NOT_FOUND when the transaction does not exist', async () => {
-    const { transactions, useCase } = setup();
-    transactions.findById.mockResolvedValue(ok(null));
+    const { useCase } = setup();
 
     await expect(useCase.execute('missing')).resolves.toEqual(
       err(notFound('Transaction', 'missing')),
     );
   });
 
-  it('propagates infrastructure errors', async () => {
+  it('propagates infrastructure errors while loading the transaction', async () => {
     const { transactions, useCase } = setup();
-    transactions.findById.mockResolvedValue(err(infrastructureError('db down')));
+    jest.spyOn(transactions, 'findById').mockResolvedValueOnce(err(infrastructureError('down')));
 
-    await expect(useCase.execute(pending.id)).resolves.toEqual(err(infrastructureError('db down')));
+    await expect(useCase.execute(TRANSACTION_ID)).resolves.toEqual(
+      err(infrastructureError('down')),
+    );
   });
 
   it('returns a final transaction without asking the gateway', async () => {
-    const { transactions, paymentGateway, useCase } = setup();
-    const approved = buildTransaction({ status: 'APPROVED', externalId: 'ext-1' });
-    transactions.findById.mockResolvedValue(ok(approved));
+    const approved = aTransaction().approved().build();
+    const { gateway, useCase } = setup(approved);
+    const getPayment = jest.spyOn(gateway, 'getPayment');
 
-    await expect(useCase.execute(approved.id)).resolves.toEqual(ok(approved));
-    expect(paymentGateway.getPayment).not.toHaveBeenCalled();
+    await expect(useCase.execute(TRANSACTION_ID)).resolves.toEqual(ok(approved));
+    expect(getPayment).not.toHaveBeenCalled();
   });
 
-  it('returns a pending transaction without external id as is', async () => {
-    const { transactions, paymentGateway, useCase } = setup();
-    const withoutExternalId = buildTransaction();
-    transactions.findById.mockResolvedValue(ok(withoutExternalId));
+  it('returns a pending transaction without external id as it is', async () => {
+    const pending = aTransaction().build();
+    const { gateway, useCase } = setup(pending);
+    const getPayment = jest.spyOn(gateway, 'getPayment');
 
-    await expect(useCase.execute(withoutExternalId.id)).resolves.toEqual(ok(withoutExternalId));
-    expect(paymentGateway.getPayment).not.toHaveBeenCalled();
+    await expect(useCase.execute(TRANSACTION_ID)).resolves.toEqual(ok(pending));
+    expect(getPayment).not.toHaveBeenCalled();
   });
 
-  it('keeps it pending when the gateway still reports PENDING', async () => {
-    const { paymentGateway, finalizeTransaction, useCase } = setup();
-    paymentGateway.getPayment.mockResolvedValue(ok({ externalId: 'ext-1', status: 'PENDING' }));
+  it('keeps it PENDING while the gateway still reports it pending', async () => {
+    const { useCase } = setup();
 
-    await expect(useCase.execute(pending.id)).resolves.toEqual(ok(pending));
-    expect(finalizeTransaction.execute).not.toHaveBeenCalled();
+    const result = await useCase.execute(TRANSACTION_ID);
+
+    expect(result.ok && result.value.status).toBe(TransactionStatus.PENDING);
   });
 
-  it('keeps it pending when the gateway cannot be reached', async () => {
-    const { paymentGateway, finalizeTransaction, useCase } = setup();
-    paymentGateway.getPayment.mockResolvedValue(err(paymentGatewayError('UNAVAILABLE', 'Timeout')));
+  it('keeps it PENDING when the gateway cannot be reached', async () => {
+    const { gateway, useCase } = setup();
+    gateway.failWith(PaymentGatewayErrorKind.UNAVAILABLE);
 
-    await expect(useCase.execute(pending.id)).resolves.toEqual(ok(pending));
-    expect(finalizeTransaction.execute).not.toHaveBeenCalled();
+    const result = await useCase.execute(TRANSACTION_ID);
+
+    expect(result.ok && result.value.status).toBe(TransactionStatus.PENDING);
   });
 
   it('finalizes the transaction when the gateway reports a final status', async () => {
-    const { paymentGateway, finalizeTransaction, useCase } = setup();
-    const declined = buildTransaction({ status: 'DECLINED', externalId: 'ext-1' });
-    paymentGateway.getPayment.mockResolvedValue(
-      ok({ externalId: 'ext-1', status: 'DECLINED', statusMessage: 'Insufficient funds' }),
-    );
-    finalizeTransaction.execute.mockResolvedValue(ok(declined));
+    const { gateway, useCase } = setup();
+    gateway.answerWithStatus(TransactionStatus.APPROVED, 'Aprobada');
 
-    await expect(useCase.execute(pending.id)).resolves.toEqual(ok(declined));
-    expect(paymentGateway.getPayment).toHaveBeenCalledWith('ext-1');
-    expect(finalizeTransaction.execute).toHaveBeenCalledWith({
-      transactionId: pending.id,
-      status: 'DECLINED',
-      externalId: 'ext-1',
-      statusMessage: 'Insufficient funds',
+    const result = await useCase.execute(TRANSACTION_ID);
+
+    expect(result.ok && result.value).toMatchObject({
+      status: TransactionStatus.APPROVED,
+      statusMessage: 'Aprobada',
+      fulfillmentStatus: FulfillmentStatus.FULFILLED,
     });
   });
 });

@@ -19,7 +19,14 @@
     "declaration": false,
     "sourceMap": true,
     "rootDir": ".",
-    "outDir": "./dist"
+    "outDir": "./dist",
+    "paths": {
+      "@app/*": ["./src/app/*"],
+      "@config/*": ["./src/config/*"],
+      "@modules/*": ["./src/modules/*"],
+      "@shared/*": ["./src/shared/*"],
+      "@test/*": ["./test/*"]
+    }
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "scripts", "jest.config.ts"]
 }

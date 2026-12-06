@@ -1,34 +1,48 @@
+export const ErrorCode = {
+  INVALID_INPUT: 'INVALID_INPUT',
+  NOT_FOUND: 'NOT_FOUND',
+  OUT_OF_STOCK: 'OUT_OF_STOCK',
+  INVALID_STATE: 'INVALID_STATE',
+  PAYMENT_GATEWAY_ERROR: 'PAYMENT_GATEWAY_ERROR',
+  INFRASTRUCTURE_ERROR: 'INFRASTRUCTURE_ERROR',
+} as const;
+
+export const PaymentGatewayErrorKind = {
+  REJECTED: 'REJECTED',
+  UNAVAILABLE: 'UNAVAILABLE',
+} as const;
+export type PaymentGatewayErrorKind =
+  (typeof PaymentGatewayErrorKind)[keyof typeof PaymentGatewayErrorKind];
+
 export interface InvalidInputError {
-  type: 'INVALID_INPUT';
+  type: typeof ErrorCode.INVALID_INPUT;
   message: string;
   details: string[];
 }
 
 export interface NotFoundError {
-  type: 'NOT_FOUND';
+  type: typeof ErrorCode.NOT_FOUND;
   message: string;
 }
 
 export interface OutOfStockError {
-  type: 'OUT_OF_STOCK';
+  type: typeof ErrorCode.OUT_OF_STOCK;
   message: string;
 }
 
 export interface InvalidStateError {
-  type: 'INVALID_STATE';
+  type: typeof ErrorCode.INVALID_STATE;
   message: string;
 }
 
-export type PaymentGatewayErrorKind = 'REJECTED' | 'UNAVAILABLE';
-
 export interface PaymentGatewayError {
-  type: 'PAYMENT_GATEWAY_ERROR';
+  type: typeof ErrorCode.PAYMENT_GATEWAY_ERROR;
   kind: PaymentGatewayErrorKind;
   message: string;
 }
 
 export interface InfrastructureError {
-  type: 'INFRASTRUCTURE_ERROR';
+  type: typeof ErrorCode.INFRASTRUCTURE_ERROR;
   message: string;
 }
 
@@ -41,32 +55,32 @@ export type DomainError =
   | InfrastructureError;
 
 export const invalidInput = (details: string[]): InvalidInputError => ({
-  type: 'INVALID_INPUT',
+  type: ErrorCode.INVALID_INPUT,
   message: 'Invalid input',
   details,
 });
 
 export const notFound = (resource: string, id: string): NotFoundError => ({
-  type: 'NOT_FOUND',
+  type: ErrorCode.NOT_FOUND,
   message: `${resource} ${id} not found`,
 });
 
 export const outOfStock = (productId: string): OutOfStockError => ({
-  type: 'OUT_OF_STOCK',
+  type: ErrorCode.OUT_OF_STOCK,
   message: `Product ${productId} does not have enough stock`,
 });
 
 export const invalidState = (message: string): InvalidStateError => ({
-  type: 'INVALID_STATE',
+  type: ErrorCode.INVALID_STATE,
   message,
 });
 
 export const paymentGatewayError = (
   kind: PaymentGatewayErrorKind,
   message: string,
-): PaymentGatewayError => ({ type: 'PAYMENT_GATEWAY_ERROR', kind, message });
+): PaymentGatewayError => ({ type: ErrorCode.PAYMENT_GATEWAY_ERROR, kind, message });
 
 export const infrastructureError = (message: string): InfrastructureError => ({
-  type: 'INFRASTRUCTURE_ERROR',
+  type: ErrorCode.INFRASTRUCTURE_ERROR,
   message,
 });

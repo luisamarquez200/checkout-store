@@ -3,7 +3,7 @@ import { err, ok, type Result } from './result';
 
 export type FieldValidation<T> = Result<T, string[]>;
 
-interface LengthRule {
+interface Range {
   min: number;
   max: number;
 }
@@ -11,7 +11,7 @@ interface LengthRule {
 export const validateText = (
   field: string,
   value: unknown,
-  { min, max }: LengthRule,
+  { min, max }: Range,
 ): FieldValidation<string> => {
   if (typeof value !== 'string') return err([`${field} is required`]);
   const trimmed = value.trim();
@@ -35,12 +35,21 @@ export const validatePattern = (
 export const validateIntegerInRange = (
   field: string,
   value: unknown,
-  { min, max }: LengthRule,
+  { min, max }: Range,
 ): FieldValidation<number> => {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
     return err([`${field} must be an integer between ${min} and ${max}`]);
   }
   return ok(value);
+};
+
+export const validateOneOf = <T extends string>(
+  field: string,
+  value: unknown,
+  allowed: readonly T[],
+): FieldValidation<T> => {
+  const match = allowed.find((candidate) => candidate === value);
+  return match ? ok(match) : err([`${field} must be one of ${allowed.join(', ')}`]);
 };
 
 export const toFieldValidation = <T>(result: Result<T, InvalidInputError>): FieldValidation<T> =>

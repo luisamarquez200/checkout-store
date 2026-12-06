@@ -10,7 +10,7 @@
     "infra"
   ],
   "scripts": {
-    "lint": "eslint .",
+    "lint": "eslint . && npm run lint:deps --workspaces --if-present",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -18,10 +18,13 @@
     "test:cov": "npm run test:cov --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "db:up": "docker compose up -d dynamodb",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:setup": "npm run db:setup -w @checkout-store/api",
+    "seed": "npm run seed -w @checkout-store/api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "dependency-cruiser": "^18.9.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react-hooks": "^7.1.1",

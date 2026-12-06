@@ -1,11 +1,7 @@
-import {
-  type InfrastructureError,
-  type NotFoundError,
-  notFound,
-} from '../../../shared/domain-error';
-import { err, ok, type Result } from '../../../shared/result';
-import type { Product } from '../domain/product';
-import type { ProductRepositoryPort } from '../domain/product-repository.port';
+import { type InfrastructureError, type NotFoundError, notFound } from '@shared/domain-error';
+import { err, ok, type Result } from '@shared/result';
+import type { Product } from '@modules/products/domain/product.entity';
+import type { ProductRepositoryPort } from '@modules/products/domain/product-repository.port';
 
 export class GetProductUseCase {
   constructor(private readonly products: ProductRepositoryPort) {}

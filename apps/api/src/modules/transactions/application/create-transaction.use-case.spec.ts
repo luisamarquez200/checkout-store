@@ -1,98 +1,90 @@
+import { TransactionReference } from '@modules/transactions/domain/transaction-reference.value-object';
 import {
-  buildCustomer,
-  buildCustomerData,
-  mockCustomerRepository,
-} from '../../../../test/fixtures/customers';
-import { buildDeliveryAddress } from '../../../../test/fixtures/deliveries';
-import { buildProduct, mockProductRepository } from '../../../../test/fixtures/products';
-import { NOW, fixedClock, sequentialIds } from '../../../../test/fixtures/shared';
-import {
-  FEES,
-  buildPaymentDetails,
-  buildTransaction,
-  mockPaymentGateway,
-  mockTransactionRepository,
-} from '../../../../test/fixtures/transactions';
+  FulfillmentStatus,
+  TransactionStatus,
+} from '@modules/transactions/domain/transaction.entity';
 import {
   infrastructureError,
   invalidInput,
   notFound,
   outOfStock,
-  paymentGatewayError,
-} from '../../../shared/domain-error';
-import { err, ok } from '../../../shared/result';
-import type { Transaction } from '../domain/transaction';
+  PaymentGatewayErrorKind,
+} from '@shared/domain-error';
+import { Money } from '@shared/domain/money.value-object';
+import { err, ok } from '@shared/result';
+import { aCustomer } from '@test/builders/customer.builder';
+import { anAddressInput, TRANSACTION_ID } from '@test/builders/delivery.builder';
+import { aProduct, PRODUCT_ID } from '@test/builders/product.builder';
+import { aPaymentInput, EXTERNAL_ID, FEES, REFERENCE } from '@test/builders/transaction.builder';
+import { FakePaymentGateway } from '@test/fakes/fake-payment-gateway';
+import { InMemoryCustomerRepository } from '@test/fakes/in-memory-customer.repository';
+import { InMemoryDeliveryRepository } from '@test/fakes/in-memory-delivery.repository';
+import { InMemoryOrderFulfillment } from '@test/fakes/in-memory-order-fulfillment';
+import { InMemoryProductRepository } from '@test/fakes/in-memory-product.repository';
+import { InMemoryTransactionRepository } from '@test/fakes/in-memory-transaction.repository';
+import { fixedClock, NOW, sequentialIds } from '@test/support/time';
+import { unwrap } from '@test/support/unwrap';
 import {
   type CreateTransactionCommand,
   CreateTransactionUseCase,
 } from './create-transaction.use-case';
+import { FinalizeTransactionUseCase } from './finalize-transaction.use-case';
+
+const NEW_CUSTOMER_ID = 'customer-new';
+
+const aCommand = (overrides: Partial<CreateTransactionCommand> = {}): CreateTransactionCommand => ({
+  productId: PRODUCT_ID,
+  customer: { fullName: 'Ana Gómez', email: 'ana@example.com', phone: '3001234567' },
+  deliveryAddress: anAddressInput(),
+  payment: aPaymentInput(),
+  ...overrides,
+});
+
+const setup = ({ stock = 3, knownCustomer = false } = {}) => {
+  const products = new InMemoryProductRepository([
+    aProduct().withPriceInCents(10_000_000).withStock(stock).build(),
+  ]);
+  const customers = new InMemoryCustomerRepository(knownCustomer ? [aCustomer().build()] : []);
+  const transactions = new InMemoryTransactionRepository();
+  const deliveries = new InMemoryDeliveryRepository();
+  const gateway = new FakePaymentGateway();
+  const ids = sequentialIds(NEW_CUSTOMER_ID, TRANSACTION_ID);
+  const clock = fixedClock();
+  const references = { generate: () => TransactionReference.create(REFERENCE) };
+  const finalizeTransaction = new FinalizeTransactionUseCase(
+    transactions,
+    new InMemoryOrderFulfillment(products, transactions, deliveries),
+    ids,
+    clock,
+  );
+  const useCase = new CreateTransactionUseCase({
+    products,
+    customers,
+    transactions,
+    paymentGateway: gateway,
+    finalizeTransaction,
+    ids,
+    references,
+    clock,
+    fees: FEES,
+  });
+  return { products, customers, transactions, deliveries, gateway, references, useCase };
+};
 
 describe('CreateTransactionUseCase', () => {
-  const product = buildProduct({ priceInCents: 10_000_000, stock: 3 });
-  const customer = buildCustomer({ id: 'customer-existing' });
-
-  const buildCommand = (
-    overrides: Partial<CreateTransactionCommand> = {},
-  ): CreateTransactionCommand => ({
-    productId: product.id,
-    customer: buildCustomerData(),
-    deliveryAddress: buildDeliveryAddress(),
-    payment: buildPaymentDetails(),
-    ...overrides,
-  });
-
-  const expectedPending: Transaction = buildTransaction({
-    id: 'transaction-new',
-    reference: 'CS-REF-NEW',
-    customerId: customer.id,
-    amounts: {
-      productAmountInCents: 10_000_000,
-      ...FEES,
-      totalInCents: 11_300_000,
-    },
-    createdAt: NOW.toISOString(),
-    updatedAt: NOW.toISOString(),
-  });
-
-  const setup = (generatedIds: string[] = ['transaction-new']) => {
-    const products = mockProductRepository();
-    const customers = mockCustomerRepository();
-    const transactions = mockTransactionRepository();
-    const paymentGateway = mockPaymentGateway();
-    const finalizeTransaction = { execute: jest.fn() };
-    const ids = sequentialIds(...generatedIds);
-
-    products.findById.mockResolvedValue(ok(product));
-    customers.findByEmail.mockResolvedValue(ok(customer));
-    customers.save.mockImplementation(async (saved) => ok(saved));
-    transactions.save.mockImplementation(async (saved) => ok(saved));
-    paymentGateway.createPayment.mockResolvedValue(ok({ externalId: 'ext-1', status: 'PENDING' }));
-
-    const useCase = new CreateTransactionUseCase({
-      products,
-      customers,
-      transactions,
-      paymentGateway,
-      finalizeTransaction,
-      ids,
-      references: { generate: () => 'CS-REF-NEW' },
-      clock: fixedClock(),
-      fees: FEES,
-    });
-    return { products, customers, transactions, paymentGateway, finalizeTransaction, useCase };
-  };
-
   describe('validation', () => {
-    it('reports every invalid field without touching any port', async () => {
-      const { products, paymentGateway, useCase } = setup();
-      const command = buildCommand({
+    it('reports every invalid field without charging', async () => {
+      const { gateway, transactions, useCase } = setup();
+      const command = aCommand({
         quantity: 0,
-        customer: buildCustomerData({ email: 'bad' }),
-        deliveryAddress: buildDeliveryAddress({ city: '' }),
-        payment: buildPaymentDetails({ installments: 0 }),
+        customer: { fullName: 'Ana Gómez', email: 'bad', phone: '3001234567' },
+        deliveryAddress: anAddressInput({ city: '' }),
+        payment: aPaymentInput({ installments: 0 }),
       });
 
-      await expect(useCase.execute(command)).resolves.toEqual(
+      const result = await useCase.execute(command);
+
+      expect(result).toEqual(
         err(
           invalidInput([
             'quantity must be an integer between 1 and 100',
@@ -102,175 +94,178 @@ describe('CreateTransactionUseCase', () => {
           ]),
         ),
       );
-      expect(products.findById).not.toHaveBeenCalled();
-      expect(paymentGateway.createPayment).not.toHaveBeenCalled();
+      expect(gateway.requests).toHaveLength(0);
+      expect(transactions.all()).toHaveLength(0);
     });
   });
 
   describe('product checks', () => {
     it('returns NOT_FOUND when the product does not exist', async () => {
-      const { products, useCase } = setup();
-      products.findById.mockResolvedValue(ok(null));
+      const { useCase } = setup();
 
-      await expect(useCase.execute(buildCommand({ productId: 'missing' }))).resolves.toEqual(
-        err(notFound('Product', 'missing')),
-      );
+      const result = await useCase.execute(aCommand({ productId: 'missing' }));
+
+      expect(result).toEqual(err(notFound('Product', 'missing')));
     });
 
     it('returns OUT_OF_STOCK when the quantity exceeds the stock', async () => {
-      const { transactions, useCase } = setup();
+      const { transactions, useCase } = setup({ stock: 3 });
 
-      await expect(useCase.execute(buildCommand({ quantity: 4 }))).resolves.toEqual(
-        err(outOfStock(product.id)),
-      );
-      expect(transactions.save).not.toHaveBeenCalled();
+      const result = await useCase.execute(aCommand({ quantity: 4 }));
+
+      expect(result).toEqual(err(outOfStock(PRODUCT_ID)));
+      expect(transactions.all()).toHaveLength(0);
+    });
+
+    it('rejects a total that does not fit in a safe integer', async () => {
+      const { products, useCase } = setup();
+      jest
+        .spyOn(products, 'findById')
+        .mockResolvedValueOnce(
+          ok(aProduct().withPriceInCents(Number.MAX_SAFE_INTEGER).withStock(3).build()),
+        );
+
+      const result = await useCase.execute(aCommand({ quantity: 2 }));
+
+      expect(result).toEqual(err(invalidInput(['amount must be a non-negative integer in cents'])));
     });
 
     it('propagates infrastructure errors while loading the product', async () => {
       const { products, useCase } = setup();
-      products.findById.mockResolvedValue(err(infrastructureError('db down')));
+      jest.spyOn(products, 'findById').mockResolvedValueOnce(err(infrastructureError('down')));
 
-      await expect(useCase.execute(buildCommand())).resolves.toEqual(
-        err(infrastructureError('db down')),
-      );
-    });
-
-    it('rejects products whose price is not an integer amount', async () => {
-      const { products, useCase } = setup();
-      products.findById.mockResolvedValue(ok(buildProduct({ priceInCents: 10.5 })));
-
-      await expect(useCase.execute(buildCommand())).resolves.toEqual(
-        err(invalidInput(['amounts must be non-negative integers in cents'])),
-      );
+      await expect(useCase.execute(aCommand())).resolves.toEqual(err(infrastructureError('down')));
     });
   });
 
   describe('customer', () => {
     it('reuses an existing customer found by email', async () => {
-      const { customers, transactions, useCase } = setup();
+      const { customers, transactions, useCase } = setup({ knownCustomer: true });
 
-      await useCase.execute(buildCommand());
+      await useCase.execute(
+        aCommand({ customer: { ...aCommand().customer, email: 'ANA@example.com' } }),
+      );
 
-      expect(customers.findByEmail).toHaveBeenCalledWith('ana@example.com');
-      expect(customers.save).not.toHaveBeenCalled();
-      expect(transactions.save).toHaveBeenCalledWith(expectedPending);
+      expect(customers.all()).toHaveLength(1);
+      expect(transactions.get(TRANSACTION_ID)?.customerId).toBe(aCustomer().build().id);
     });
 
-    it('creates the customer when the email is new', async () => {
-      const { customers, transactions, useCase } = setup(['customer-new', 'transaction-new']);
-      customers.findByEmail.mockResolvedValue(ok(null));
+    it('stores the customer when the email is new', async () => {
+      const { customers, transactions, useCase } = setup();
 
-      await useCase.execute(buildCommand());
+      await useCase.execute(aCommand());
 
-      expect(customers.save).toHaveBeenCalledWith(
-        buildCustomer({ id: 'customer-new', createdAt: NOW.toISOString() }),
-      );
-      expect(transactions.save).toHaveBeenCalledWith(
-        expect.objectContaining({ customerId: 'customer-new' }),
-      );
+      expect(customers.all()).toEqual([
+        expect.objectContaining({ id: NEW_CUSTOMER_ID, createdAt: NOW }),
+      ]);
+      expect(transactions.get(TRANSACTION_ID)?.customerId).toBe(NEW_CUSTOMER_ID);
     });
 
     it('propagates infrastructure errors while finding the customer', async () => {
       const { customers, useCase } = setup();
-      customers.findByEmail.mockResolvedValue(err(infrastructureError('db down')));
+      jest.spyOn(customers, 'findByEmail').mockResolvedValueOnce(err(infrastructureError('down')));
 
-      await expect(useCase.execute(buildCommand())).resolves.toEqual(
-        err(infrastructureError('db down')),
-      );
+      await expect(useCase.execute(aCommand())).resolves.toEqual(err(infrastructureError('down')));
+    });
+  });
+
+  describe('transaction', () => {
+    it('propagates a reference that could not be generated', async () => {
+      const { references, transactions, useCase } = setup();
+      jest
+        .spyOn(references, 'generate')
+        .mockReturnValueOnce(err(invalidInput(['reference has an invalid format'])));
+
+      const result = await useCase.execute(aCommand());
+
+      expect(result).toEqual(err(invalidInput(['reference has an invalid format'])));
+      expect(transactions.all()).toHaveLength(0);
     });
 
-    it('propagates infrastructure errors while saving the customer', async () => {
-      const { customers, transactions, useCase } = setup(['customer-new']);
-      customers.findByEmail.mockResolvedValue(ok(null));
-      customers.save.mockResolvedValue(err(infrastructureError('db down')));
+    it('does not charge when the pending transaction cannot be stored', async () => {
+      const { transactions, gateway, useCase } = setup();
+      jest.spyOn(transactions, 'create').mockResolvedValueOnce(err(infrastructureError('down')));
 
-      await expect(useCase.execute(buildCommand())).resolves.toEqual(
-        err(infrastructureError('db down')),
-      );
-      expect(transactions.save).not.toHaveBeenCalled();
+      const result = await useCase.execute(aCommand());
+
+      expect(result).toEqual(err(infrastructureError('down')));
+      expect(gateway.requests).toHaveLength(0);
     });
   });
 
   describe('payment', () => {
     it('charges the total computed by the backend, never a client amount', async () => {
-      const { paymentGateway, useCase } = setup();
+      const { gateway, useCase } = setup();
 
-      await useCase.execute(buildCommand({ quantity: 2 }));
+      await useCase.execute(aCommand({ quantity: 2 }));
 
-      expect(paymentGateway.createPayment).toHaveBeenCalledWith({
-        reference: 'CS-REF-NEW',
-        amountInCents: 21_300_000,
-        currency: 'COP',
-        customerEmail: 'ana@example.com',
-        cardToken: 'tok_test_123',
-        installments: 1,
-        acceptanceToken: 'acceptance-token',
-        personalDataAuthToken: 'personal-data-token',
-      });
-    });
-
-    it('does not charge when the pending transaction cannot be saved', async () => {
-      const { transactions, paymentGateway, useCase } = setup();
-      transactions.save.mockResolvedValue(err(infrastructureError('db down')));
-
-      await expect(useCase.execute(buildCommand())).resolves.toEqual(
-        err(infrastructureError('db down')),
-      );
-      expect(paymentGateway.createPayment).not.toHaveBeenCalled();
+      expect(gateway.requests).toEqual([
+        {
+          reference: REFERENCE,
+          amount: unwrap(Money.create(21_300_000)),
+          customerEmail: 'ana@example.com',
+          cardToken: 'tok_test_123',
+          installments: 1,
+          acceptanceToken: 'acceptance-token',
+          personalDataAuthToken: 'personal-data-token',
+        },
+      ]);
     });
 
     it('stores the external id while the payment is still pending', async () => {
-      const { transactions, finalizeTransaction, useCase } = setup();
+      const { transactions, useCase } = setup();
 
-      const result = await useCase.execute(buildCommand());
+      const result = await useCase.execute(aCommand());
 
-      const expected = { ...expectedPending, externalId: 'ext-1' };
-      expect(result).toEqual(ok(expected));
-      expect(transactions.save).toHaveBeenLastCalledWith(expected);
-      expect(finalizeTransaction.execute).not.toHaveBeenCalled();
+      expect(result.ok && result.value).toMatchObject({
+        id: TRANSACTION_ID,
+        status: TransactionStatus.PENDING,
+        externalId: EXTERNAL_ID,
+      });
+      expect(transactions.get(TRANSACTION_ID)?.externalId).toBe(EXTERNAL_ID);
     });
 
-    it('finalizes right away when the gateway answers with a final status', async () => {
-      const { paymentGateway, finalizeTransaction, useCase } = setup();
-      const approved = { ...expectedPending, status: 'APPROVED' as const };
-      paymentGateway.createPayment.mockResolvedValue(
-        ok({ externalId: 'ext-1', status: 'APPROVED', statusMessage: 'OK' }),
-      );
-      finalizeTransaction.execute.mockResolvedValue(ok(approved));
+    it('propagates infrastructure errors while storing the external id', async () => {
+      const { transactions, useCase } = setup();
+      jest.spyOn(transactions, 'saveIf').mockResolvedValueOnce(err(infrastructureError('down')));
 
-      await expect(useCase.execute(buildCommand())).resolves.toEqual(ok(approved));
-      expect(finalizeTransaction.execute).toHaveBeenCalledWith({
-        transactionId: 'transaction-new',
-        status: 'APPROVED',
-        externalId: 'ext-1',
-        statusMessage: 'OK',
+      await expect(useCase.execute(aCommand())).resolves.toEqual(err(infrastructureError('down')));
+    });
+
+    it('finalizes and fulfills right away when the gateway approves', async () => {
+      const { gateway, products, deliveries, useCase } = setup();
+      gateway.answerWithStatus(TransactionStatus.APPROVED);
+
+      const result = await useCase.execute(aCommand());
+
+      expect(result.ok && result.value).toMatchObject({
+        status: TransactionStatus.APPROVED,
+        fulfillmentStatus: FulfillmentStatus.FULFILLED,
       });
+      expect(products.stockOf(PRODUCT_ID)).toBe(2);
+      expect(deliveries.all()).toHaveLength(1);
     });
 
     it('ends in ERROR when the gateway rejects the request', async () => {
-      const { paymentGateway, finalizeTransaction, useCase } = setup();
-      const failed = { ...expectedPending, status: 'ERROR' as const };
-      paymentGateway.createPayment.mockResolvedValue(
-        err(paymentGatewayError('REJECTED', 'Invalid card token')),
-      );
-      finalizeTransaction.execute.mockResolvedValue(ok(failed));
+      const { gateway, useCase } = setup();
+      gateway.failWith(PaymentGatewayErrorKind.REJECTED, 'Invalid card token');
 
-      await expect(useCase.execute(buildCommand())).resolves.toEqual(ok(failed));
-      expect(finalizeTransaction.execute).toHaveBeenCalledWith({
-        transactionId: 'transaction-new',
-        status: 'ERROR',
+      const result = await useCase.execute(aCommand());
+
+      expect(result.ok && result.value).toMatchObject({
+        status: TransactionStatus.ERROR,
         statusMessage: 'Invalid card token',
       });
     });
 
     it('stays PENDING when the gateway is unavailable, to be settled later', async () => {
-      const { paymentGateway, finalizeTransaction, useCase } = setup();
-      paymentGateway.createPayment.mockResolvedValue(
-        err(paymentGatewayError('UNAVAILABLE', 'Timeout')),
-      );
+      const { gateway, transactions, useCase } = setup();
+      gateway.failWith(PaymentGatewayErrorKind.UNAVAILABLE, 'Timeout');
 
-      await expect(useCase.execute(buildCommand())).resolves.toEqual(ok(expectedPending));
-      expect(finalizeTransaction.execute).not.toHaveBeenCalled();
+      const result = await useCase.execute(aCommand());
+
+      expect(result.ok && result.value.status).toBe(TransactionStatus.PENDING);
+      expect(transactions.get(TRANSACTION_ID)?.externalId).toBeUndefined();
     });
   });
 });
