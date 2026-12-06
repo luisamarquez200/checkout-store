@@ -1,0 +1,14 @@
+.price {
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.md {
+  font-size: var(--font-size-md);
+}
+
+.lg {
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-tight);
+}

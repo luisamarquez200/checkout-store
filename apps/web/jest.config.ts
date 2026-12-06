@@ -19,6 +19,7 @@ const config: Config = {
     '!src/main.tsx',
     '!src/shared/config/env.ts',
     '!src/**/*.d.ts',
+    '!src/**/index.ts',
   ],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'text-summary', 'lcov'],
