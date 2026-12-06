@@ -6,7 +6,7 @@ import {
   selectProducts,
   selectProductsStatus,
 } from '@/features/products/store/products.slice';
-import { LoadStatus } from '@/features/products/store/load-status';
+import { LoadStatus } from '@/shared/lib/load-status';
 
 /** Loads the catalog on mount (fresh stock every time the page shows) and exposes a retry. */
 export function useProducts() {

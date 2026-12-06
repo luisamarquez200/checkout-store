@@ -8,7 +8,7 @@ import {
 import type { HttpError } from '@/shared/lib/http-client';
 import type { Product } from '@/features/products/domain/product';
 import type { ProductsApi } from '@/features/products/api/products.api';
-import { LoadStatus } from './load-status';
+import { LoadStatus } from '@/shared/lib/load-status';
 
 export interface ProductsState extends EntityState<Product, string> {
   status: LoadStatus;

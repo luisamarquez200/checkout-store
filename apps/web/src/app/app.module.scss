@@ -12,9 +12,15 @@
   box-shadow: var(--shadow-sm);
 }
 
-.brand {
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   max-width: var(--content-max-width);
   margin-inline: auto;
+}
+
+.brand {
   font-weight: var(--font-weight-bold);
   color: var(--color-primary);
 }
@@ -28,7 +34,7 @@
 }
 
 @include bp.from-tablet {
-  .brand,
+  .bar,
   .main {
     max-width: calc(var(--content-max-width) * 2);
   }

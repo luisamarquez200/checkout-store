@@ -3,7 +3,7 @@ import { HttpErrorKind } from '@/shared/lib/http-client';
 import { err, ok } from '@/shared/lib/result';
 import { aProduct } from '@test/builders/product.builder';
 import { FakeProductsApi } from '@test/fakes/fake-products-api';
-import { LoadStatus } from './load-status';
+import { LoadStatus } from '@/shared/lib/load-status';
 import {
   fetchProducts,
   productsSlice,

@@ -18,6 +18,10 @@
   --color-danger-bg: #fde8e8;
   --color-focus: #6d63ff;
   --color-overlay: rgb(12 14 20 / 55%);
+  --color-brand-visa: #1a1f71;
+  --color-brand-mastercard-red: #eb001b;
+  --color-brand-mastercard-yellow: #f79e1b;
+  --color-brand-mastercard-overlap: #ff5f00;
 
   /* Spacing (4 px scale) */
   --space-1: 0.25rem;

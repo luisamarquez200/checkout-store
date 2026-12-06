@@ -2,9 +2,9 @@ import { env } from '@/shared/config/env';
 import { createServices } from './services';
 
 describe('createServices', () => {
-  it('builds the API adapters', () => {
+  it('builds every adapter the thunks need', () => {
     const services = createServices(env);
 
-    expect(typeof services.productsApi.list).toBe('function');
+    expect(Object.keys(services).sort()).toEqual(['cardTokenizer', 'checkoutApi', 'productsApi']);
   });
 });
