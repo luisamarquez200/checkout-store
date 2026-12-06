@@ -235,6 +235,22 @@ API: 296 tests (dominio, casos de uso con fakes en memoria, adaptadores con mock
 
 Web: 221 tests (dominio puro, slices y thunks con fakes, componentes y páginas con React Testing Library por rol y texto, el flujo completo de compra en `app.spec.tsx` y la recuperación tras recargar).
 
+### Pruebas de integración (solo local)
+
+`npm run test:integration -w @checkout-store/api` levanta la API real contra DynamoDB local (tablas temporales que se borran al terminar) y el sandbox de la pasarela. Solo corre con la URL del sandbox y llaves de prueba. No está en CI porque necesita las llaves.
+
+| Escenario                                | Verifica                                              |
+| ---------------------------------------- | ----------------------------------------------------- |
+| Pago aprobado (4242)                     | `APPROVED`, stock descontado y entrega creada         |
+| Pago rechazado (4111)                    | `DECLINED`, el stock no cambia                        |
+| Tarjeta que no es de pruebas             | el sandbox la rechaza al tokenizar (422)              |
+| Producto sin stock                       | `POST /transactions` responde 409 sin cobrar          |
+| Dos pagos aprobados por la última unidad | una entrega, la otra queda `OUT_OF_STOCK`, stock en 0 |
+| Webhook duplicado + polling              | el stock se descuenta una sola vez                    |
+| Webhook con firma inválida               | 400 sin procesar el evento                            |
+
+El webhook se prueba con eventos firmados simulados: la cuenta del sandbox es compartida y no se registran URLs de eventos en su panel. El checklist manual del navegador está en [`docs/e2e/`](docs/e2e/README.md).
+
 _Se actualiza al cerrar cada fase._
 
 ## Despliegue
