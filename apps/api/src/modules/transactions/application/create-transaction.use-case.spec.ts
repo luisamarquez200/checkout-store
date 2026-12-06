@@ -65,7 +65,10 @@ describe('CreateTransactionUseCase', () => {
     products.findById.mockResolvedValue(ok(product));
     customers.findByEmail.mockResolvedValue(ok(customer));
     customers.save.mockImplementation(async (saved) => ok(saved));
-    transactions.save.mockImplementation(async (saved) => ok(saved));
+    transactions.create.mockImplementation(async (created) => ok(created));
+    transactions.attachExternalId.mockImplementation(async (_id, externalId) =>
+      ok({ ...expectedPending, externalId }),
+    );
     paymentGateway.createPayment.mockResolvedValue(ok({ externalId: 'ext-1', status: 'PENDING' }));
 
     const useCase = new CreateTransactionUseCase({
@@ -123,7 +126,7 @@ describe('CreateTransactionUseCase', () => {
       await expect(useCase.execute(buildCommand({ quantity: 4 }))).resolves.toEqual(
         err(outOfStock(product.id)),
       );
-      expect(transactions.save).not.toHaveBeenCalled();
+      expect(transactions.create).not.toHaveBeenCalled();
     });
 
     it('propagates infrastructure errors while loading the product', async () => {
@@ -153,7 +156,7 @@ describe('CreateTransactionUseCase', () => {
 
       expect(customers.findByEmail).toHaveBeenCalledWith('ana@example.com');
       expect(customers.save).not.toHaveBeenCalled();
-      expect(transactions.save).toHaveBeenCalledWith(expectedPending);
+      expect(transactions.create).toHaveBeenCalledWith(expectedPending);
     });
 
     it('creates the customer when the email is new', async () => {
@@ -165,7 +168,7 @@ describe('CreateTransactionUseCase', () => {
       expect(customers.save).toHaveBeenCalledWith(
         buildCustomer({ id: 'customer-new', createdAt: NOW.toISOString() }),
       );
-      expect(transactions.save).toHaveBeenCalledWith(
+      expect(transactions.create).toHaveBeenCalledWith(
         expect.objectContaining({ customerId: 'customer-new' }),
       );
     });
@@ -187,7 +190,7 @@ describe('CreateTransactionUseCase', () => {
       await expect(useCase.execute(buildCommand())).resolves.toEqual(
         err(infrastructureError('db down')),
       );
-      expect(transactions.save).not.toHaveBeenCalled();
+      expect(transactions.create).not.toHaveBeenCalled();
     });
   });
 
@@ -211,7 +214,7 @@ describe('CreateTransactionUseCase', () => {
 
     it('does not charge when the pending transaction cannot be saved', async () => {
       const { transactions, paymentGateway, useCase } = setup();
-      transactions.save.mockResolvedValue(err(infrastructureError('db down')));
+      transactions.create.mockResolvedValue(err(infrastructureError('db down')));
 
       await expect(useCase.execute(buildCommand())).resolves.toEqual(
         err(infrastructureError('db down')),
@@ -226,7 +229,11 @@ describe('CreateTransactionUseCase', () => {
 
       const expected = { ...expectedPending, externalId: 'ext-1' };
       expect(result).toEqual(ok(expected));
-      expect(transactions.save).toHaveBeenLastCalledWith(expected);
+      expect(transactions.attachExternalId).toHaveBeenCalledWith(
+        'transaction-new',
+        'ext-1',
+        NOW.toISOString(),
+      );
       expect(finalizeTransaction.execute).not.toHaveBeenCalled();
     });
 

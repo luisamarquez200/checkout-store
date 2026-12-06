@@ -57,12 +57,6 @@ export const createPendingTransaction = (
   updatedAt: now.toISOString(),
 });
 
-export const withExternalId = (
-  transaction: Transaction,
-  externalId: string,
-  now: Date,
-): Transaction => ({ ...transaction, externalId, updatedAt: now.toISOString() });
-
 export const markFulfilled = (
   transaction: Transaction,
   deliveryId: string,
@@ -71,11 +65,5 @@ export const markFulfilled = (
   ...transaction,
   fulfillmentStatus: 'FULFILLED',
   deliveryId,
-  updatedAt: now.toISOString(),
-});
-
-export const markOutOfStock = (transaction: Transaction, now: Date): Transaction => ({
-  ...transaction,
-  fulfillmentStatus: 'OUT_OF_STOCK',
   updatedAt: now.toISOString(),
 });

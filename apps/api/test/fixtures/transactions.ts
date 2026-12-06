@@ -1,3 +1,4 @@
+import type { OrderFulfillmentPort } from '../../src/modules/transactions/domain/order-fulfillment.port';
 import type { PaymentDetails } from '../../src/modules/transactions/domain/payment-details';
 import type { PaymentGatewayPort } from '../../src/modules/transactions/domain/payment-gateway.port';
 import type { Transaction } from '../../src/modules/transactions/domain/transaction';
@@ -36,10 +37,16 @@ export const buildTransaction = (overrides: Partial<Transaction> = {}): Transact
 });
 
 export const mockTransactionRepository = (): jest.Mocked<TransactionRepositoryPort> => ({
-  save: jest.fn(),
+  create: jest.fn(),
   findById: jest.fn(),
   findByReference: jest.fn(),
+  attachExternalId: jest.fn(),
   finalizeIfPending: jest.fn(),
+  markOutOfStock: jest.fn(),
+});
+
+export const mockOrderFulfillment = (): jest.Mocked<OrderFulfillmentPort> => ({
+  fulfill: jest.fn(),
 });
 
 export const mockPaymentGateway = (): jest.Mocked<PaymentGatewayPort> => ({

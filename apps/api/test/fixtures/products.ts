@@ -15,5 +15,4 @@ export const buildProduct = (overrides: Partial<Product> = {}): Product => ({
 export const mockProductRepository = (): jest.Mocked<ProductRepositoryPort> => ({
   findAll: jest.fn(),
   findById: jest.fn(),
-  decrementStock: jest.fn(),
 });

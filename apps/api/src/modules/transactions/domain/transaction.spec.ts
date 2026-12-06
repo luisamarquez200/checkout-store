@@ -1,11 +1,5 @@
 import { buildTransaction } from '../../../../test/fixtures/transactions';
-import {
-  createPendingTransaction,
-  isFinalStatus,
-  markFulfilled,
-  markOutOfStock,
-  withExternalId,
-} from './transaction';
+import { createPendingTransaction, isFinalStatus, markFulfilled } from './transaction';
 
 const NOW = new Date('2026-02-03T04:05:06.000Z');
 
@@ -45,24 +39,10 @@ describe('transaction', () => {
     });
   });
 
-  it('attaches the external id', () => {
-    expect(withExternalId(buildTransaction(), 'ext-1', NOW)).toMatchObject({
-      externalId: 'ext-1',
-      updatedAt: NOW.toISOString(),
-    });
-  });
-
   it('marks the transaction as fulfilled with its delivery', () => {
     expect(markFulfilled(buildTransaction(), 'delivery-1', NOW)).toMatchObject({
       fulfillmentStatus: 'FULFILLED',
       deliveryId: 'delivery-1',
-      updatedAt: NOW.toISOString(),
-    });
-  });
-
-  it('marks the transaction as out of stock', () => {
-    expect(markOutOfStock(buildTransaction(), NOW)).toMatchObject({
-      fulfillmentStatus: 'OUT_OF_STOCK',
       updatedAt: NOW.toISOString(),
     });
   });

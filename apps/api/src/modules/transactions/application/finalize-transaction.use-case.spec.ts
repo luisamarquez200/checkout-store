@@ -1,34 +1,35 @@
-import { buildDelivery, mockDeliveryRepository } from '../../../../test/fixtures/deliveries';
-import { buildProduct, mockProductRepository } from '../../../../test/fixtures/products';
+import { buildDelivery } from '../../../../test/fixtures/deliveries';
 import { NOW, fixedClock, sequentialIds } from '../../../../test/fixtures/shared';
 import {
   buildTransaction,
+  mockOrderFulfillment,
   mockTransactionRepository,
 } from '../../../../test/fixtures/transactions';
 import { infrastructureError, notFound, outOfStock } from '../../../shared/domain-error';
 import { err, ok } from '../../../shared/result';
-import type { Transaction } from '../domain/transaction';
 import { FinalizeTransactionUseCase } from './finalize-transaction.use-case';
 
 describe('FinalizeTransactionUseCase', () => {
+  const approved = buildTransaction({ status: 'APPROVED', externalId: 'ext-1', quantity: 2 });
+  const fulfilled = {
+    ...approved,
+    fulfillmentStatus: 'FULFILLED' as const,
+    deliveryId: 'delivery-1',
+    updatedAt: NOW.toISOString(),
+  };
+
   const setup = () => {
     const transactions = mockTransactionRepository();
-    const products = mockProductRepository();
-    const deliveries = mockDeliveryRepository();
-    transactions.save.mockImplementation(async (transaction: Transaction) => ok(transaction));
-    deliveries.save.mockImplementation(async (delivery) => ok(delivery));
-    products.decrementStock.mockResolvedValue(ok(buildProduct({ stock: 4 })));
+    const fulfillment = mockOrderFulfillment();
+    fulfillment.fulfill.mockImplementation(async ({ transaction }) => ok(transaction));
     const useCase = new FinalizeTransactionUseCase(
       transactions,
-      products,
-      deliveries,
+      fulfillment,
       sequentialIds('delivery-1'),
       fixedClock(),
     );
-    return { transactions, products, deliveries, useCase };
+    return { transactions, fulfillment, useCase };
   };
-
-  const approved = buildTransaction({ status: 'APPROVED', externalId: 'ext-1', quantity: 2 });
 
   it('applies the final status only while the transaction is pending', async () => {
     const { transactions, useCase } = setup();
@@ -52,9 +53,9 @@ describe('FinalizeTransactionUseCase', () => {
   });
 
   it.each(['DECLINED', 'VOIDED', 'ERROR'] as const)(
-    'does not touch stock when the transaction ends %s',
+    'does not fulfill when the transaction ends %s',
     async (status) => {
-      const { transactions, products, deliveries, useCase } = setup();
+      const { transactions, fulfillment, useCase } = setup();
       const finalized = buildTransaction({ status });
       transactions.finalizeIfPending.mockResolvedValue(
         ok({ transitioned: true, transaction: finalized }),
@@ -63,13 +64,12 @@ describe('FinalizeTransactionUseCase', () => {
       await expect(useCase.execute({ transactionId: finalized.id, status })).resolves.toEqual(
         ok(finalized),
       );
-      expect(products.decrementStock).not.toHaveBeenCalled();
-      expect(deliveries.save).not.toHaveBeenCalled();
+      expect(fulfillment.fulfill).not.toHaveBeenCalled();
     },
   );
 
   it('is idempotent: an already final transaction is returned without side effects', async () => {
-    const { transactions, products, deliveries, useCase } = setup();
+    const { transactions, fulfillment, useCase } = setup();
     transactions.finalizeIfPending.mockResolvedValue(
       ok({ transitioned: false, transaction: approved }),
     );
@@ -77,71 +77,51 @@ describe('FinalizeTransactionUseCase', () => {
     await expect(
       useCase.execute({ transactionId: approved.id, status: 'APPROVED' }),
     ).resolves.toEqual(ok(approved));
-    expect(products.decrementStock).not.toHaveBeenCalled();
-    expect(deliveries.save).not.toHaveBeenCalled();
-    expect(transactions.save).not.toHaveBeenCalled();
+    expect(fulfillment.fulfill).not.toHaveBeenCalled();
+    expect(transactions.markOutOfStock).not.toHaveBeenCalled();
   });
 
-  it('decrements stock, creates the delivery and marks it fulfilled on approval', async () => {
-    const { transactions, products, deliveries, useCase } = setup();
+  it('fulfills an approval with its delivery in a single atomic step', async () => {
+    const { transactions, fulfillment, useCase } = setup();
     transactions.finalizeIfPending.mockResolvedValue(
       ok({ transitioned: true, transaction: approved }),
     );
 
     const result = await useCase.execute({ transactionId: approved.id, status: 'APPROVED' });
 
-    expect(products.decrementStock).toHaveBeenCalledWith('product-1', 2);
-    expect(deliveries.save).toHaveBeenCalledWith(
-      buildDelivery({ quantity: 2, createdAt: NOW.toISOString() }),
-    );
-    expect(result).toEqual(
-      ok({
-        ...approved,
-        fulfillmentStatus: 'FULFILLED',
-        deliveryId: 'delivery-1',
-        updatedAt: NOW.toISOString(),
-      }),
-    );
+    expect(fulfillment.fulfill).toHaveBeenCalledWith({
+      transaction: fulfilled,
+      delivery: buildDelivery({ quantity: 2, createdAt: NOW.toISOString() }),
+    });
+    expect(result).toEqual(ok(fulfilled));
   });
 
   it('keeps the approval but flags OUT_OF_STOCK when stock ran out meanwhile', async () => {
-    const { transactions, products, deliveries, useCase } = setup();
+    const { transactions, fulfillment, useCase } = setup();
+    const flagged = { ...approved, fulfillmentStatus: 'OUT_OF_STOCK' as const };
     transactions.finalizeIfPending.mockResolvedValue(
       ok({ transitioned: true, transaction: approved }),
     );
-    products.decrementStock.mockResolvedValue(err(outOfStock('product-1')));
+    fulfillment.fulfill.mockResolvedValue(err(outOfStock('product-1')));
+    transactions.markOutOfStock.mockResolvedValue(ok(flagged));
 
-    const result = await useCase.execute({ transactionId: approved.id, status: 'APPROVED' });
-
-    expect(result).toEqual(
-      ok({ ...approved, fulfillmentStatus: 'OUT_OF_STOCK', updatedAt: NOW.toISOString() }),
-    );
-    expect(deliveries.save).not.toHaveBeenCalled();
+    await expect(
+      useCase.execute({ transactionId: approved.id, status: 'APPROVED' }),
+    ).resolves.toEqual(ok(flagged));
+    expect(transactions.markOutOfStock).toHaveBeenCalledWith(approved.id, NOW.toISOString());
   });
 
-  it('propagates infrastructure errors while decrementing stock', async () => {
-    const { transactions, products, useCase } = setup();
+  it('propagates infrastructure errors from the fulfillment', async () => {
+    const { transactions, fulfillment, useCase } = setup();
     transactions.finalizeIfPending.mockResolvedValue(
       ok({ transitioned: true, transaction: approved }),
     );
-    products.decrementStock.mockResolvedValue(err(infrastructureError('db down')));
+    fulfillment.fulfill.mockResolvedValue(err(infrastructureError('db down')));
 
     await expect(
       useCase.execute({ transactionId: approved.id, status: 'APPROVED' }),
     ).resolves.toEqual(err(infrastructureError('db down')));
-  });
-
-  it('propagates infrastructure errors while saving the delivery', async () => {
-    const { transactions, deliveries, useCase } = setup();
-    transactions.finalizeIfPending.mockResolvedValue(
-      ok({ transitioned: true, transaction: approved }),
-    );
-    deliveries.save.mockResolvedValue(err(infrastructureError('db down')));
-
-    await expect(
-      useCase.execute({ transactionId: approved.id, status: 'APPROVED' }),
-    ).resolves.toEqual(err(infrastructureError('db down')));
-    expect(transactions.save).not.toHaveBeenCalled();
+    expect(transactions.markOutOfStock).not.toHaveBeenCalled();
   });
 
   it('propagates errors from the conditional transition', async () => {

@@ -15,13 +15,28 @@ export interface FinalizeOutcome {
   transaction: Transaction;
 }
 
+/**
+ * Every write is conditional on the current status, so a late writer can never overwrite a
+ * transaction that polling or the webhook already finalized.
+ */
 export interface TransactionRepositoryPort {
-  save(transaction: Transaction): Promise<Result<Transaction, InfrastructureError>>;
+  create(transaction: Transaction): Promise<Result<Transaction, InfrastructureError>>;
   findById(id: string): Promise<Result<Transaction | null, InfrastructureError>>;
   findByReference(reference: string): Promise<Result<Transaction | null, InfrastructureError>>;
-  /** Conditional write: applies the change only while the status is still PENDING. */
+  /** Stores the gateway id only while PENDING; returns the current transaction either way. */
+  attachExternalId(
+    id: string,
+    externalId: string,
+    updatedAt: string,
+  ): Promise<Result<Transaction, NotFoundError | InfrastructureError>>;
+  /** Applies the change only while the status is still PENDING. */
   finalizeIfPending(
     id: string,
     change: FinalStatusChange,
   ): Promise<Result<FinalizeOutcome, NotFoundError | InfrastructureError>>;
+  /** Flags an approved transaction whose stock ran out before it could be fulfilled. */
+  markOutOfStock(
+    id: string,
+    updatedAt: string,
+  ): Promise<Result<Transaction, NotFoundError | InfrastructureError>>;
 }

@@ -25,12 +25,7 @@ import { calculateAmounts, type Fees } from '../domain/amounts';
 import type { PaymentGatewayPort } from '../domain/payment-gateway.port';
 import { type PaymentDetails, validatePaymentDetails } from '../domain/payment-details';
 import type { ReferenceGenerator } from '../domain/reference-generator.port';
-import {
-  createPendingTransaction,
-  isFinalStatus,
-  type Transaction,
-  withExternalId,
-} from '../domain/transaction';
+import { createPendingTransaction, isFinalStatus, type Transaction } from '../domain/transaction';
 import type { TransactionRepositoryPort } from '../domain/transaction-repository.port';
 import type { FinalizeTransactionUseCase } from './finalize-transaction.use-case';
 
@@ -97,7 +92,7 @@ export class CreateTransactionUseCase {
       { id: this.deps.ids.generate(), reference: this.deps.references.generate() },
       this.deps.clock.now(),
     );
-    const saved = await this.deps.transactions.save(transaction);
+    const saved = await this.deps.transactions.create(transaction);
     if (!saved.ok) return saved;
 
     return this.charge(saved.value, buyer.value.email, payment);
@@ -174,8 +169,11 @@ export class CreateTransactionUseCase {
         statusMessage,
       });
     }
-    return this.deps.transactions.save(
-      withExternalId(transaction, externalId, this.deps.clock.now()),
+    // Conditional: never overwrites a transaction the webhook may have finalized meanwhile.
+    return this.deps.transactions.attachExternalId(
+      transaction.id,
+      externalId,
+      this.deps.clock.now().toISOString(),
     );
   }
 }

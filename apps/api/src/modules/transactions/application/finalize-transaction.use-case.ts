@@ -3,12 +3,10 @@ import type { Clock } from '../../../shared/ports/clock.port';
 import type { IdGenerator } from '../../../shared/ports/id-generator.port';
 import { err, ok, type Result } from '../../../shared/result';
 import { createDelivery } from '../../deliveries/domain/delivery';
-import type { DeliveryRepositoryPort } from '../../deliveries/domain/delivery-repository.port';
-import type { ProductRepositoryPort } from '../../products/domain/product-repository.port';
+import type { OrderFulfillmentPort } from '../domain/order-fulfillment.port';
 import {
   type FinalTransactionStatus,
   markFulfilled,
-  markOutOfStock,
   type Transaction,
 } from '../domain/transaction';
 import type { TransactionRepositoryPort } from '../domain/transaction-repository.port';
@@ -24,14 +22,13 @@ export type FinalizeTransactionError = NotFoundError | InfrastructureError;
 
 /**
  * Moves a PENDING transaction to its final status exactly once. Only the caller that wins the
- * conditional transition fulfills an approval (stock decrement + delivery), so polling and the
- * webhook can both run without double-decrementing stock.
+ * conditional transition fulfills an approval (stock decrement + delivery, atomically), so
+ * polling and the webhook can both run without double-decrementing stock.
  */
 export class FinalizeTransactionUseCase {
   constructor(
     private readonly transactions: TransactionRepositoryPort,
-    private readonly products: ProductRepositoryPort,
-    private readonly deliveries: DeliveryRepositoryPort,
+    private readonly fulfillment: OrderFulfillmentPort,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
   ) {}
@@ -54,15 +51,8 @@ export class FinalizeTransactionUseCase {
 
   private async fulfill(
     transaction: Transaction,
-  ): Promise<Result<Transaction, InfrastructureError>> {
-    const stock = await this.products.decrementStock(transaction.productId, transaction.quantity);
-    if (!stock.ok) {
-      if (stock.error.type === 'OUT_OF_STOCK') {
-        return this.transactions.save(markOutOfStock(transaction, this.clock.now()));
-      }
-      return err(stock.error);
-    }
-
+  ): Promise<Result<Transaction, FinalizeTransactionError>> {
+    const now = this.clock.now();
     const delivery = createDelivery(
       {
         transactionId: transaction.id,
@@ -72,11 +62,17 @@ export class FinalizeTransactionUseCase {
         address: transaction.deliveryAddress,
       },
       this.ids.generate(),
-      this.clock.now(),
+      now,
     );
-    const savedDelivery = await this.deliveries.save(delivery);
-    if (!savedDelivery.ok) return savedDelivery;
 
-    return this.transactions.save(markFulfilled(transaction, delivery.id, this.clock.now()));
+    const fulfilled = await this.fulfillment.fulfill({
+      transaction: markFulfilled(transaction, delivery.id, now),
+      delivery,
+    });
+    if (fulfilled.ok) return fulfilled;
+    if (fulfilled.error.type === 'OUT_OF_STOCK') {
+      return this.transactions.markOutOfStock(transaction.id, now.toISOString());
+    }
+    return err(fulfilled.error);
   }
 }
