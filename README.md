@@ -141,6 +141,53 @@ Los casos de uso no lanzan excepciones por errores de negocio: devuelven `Promis
 - Si la pasarela rechaza la solicitud, la transacción termina en `ERROR`. Si no responde (timeout), queda `PENDING` y el webhook la resuelve, porque el pago pudo haberse creado.
 - Un evento de webhook cuyo monto o moneda no coincide con la transacción se rechaza (`INVALID_STATE`).
 
+### Frontend
+
+SPA organizada **por features**, con separación estricta entre presentación, lógica y datos:
+
+```
+apps/web/src/
+  app/                  store (createAppStore), hooks tipados, servicios, persistencia de sesión y shell
+  shared/
+    ui/                 componentes genéricos y accesibles: Button, TextField, Select, Checkbox, Modal,
+                        Backdrop, Card, PriceTag, Badge, Stepper, Spinner, Skeleton, Alert
+    styles/             tokens.css (único lugar con colores y medidas), reset, breakpoints, globals
+    lib/                http-client (timeout + Zod), safe-storage, format-currency, result
+    config/             variables de entorno validadas con Zod (único lugar con import.meta.env)
+  features/
+    products/           catálogo con stock
+    checkout/           domain/ (Luhn, marca, vencimiento, entrega, resumen) + modal de pago y resumen
+    transaction/        creación, polling del estado y resultado
+      api/ store/ hooks/ components/ pages/ constants.ts index.ts
+```
+
+| Capa                       | Responsabilidad                                                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `shared/ui`                | Solo presentación por props; sin Redux, fetch ni textos de una feature                                      |
+| `features/*/components`    | Componen `shared/ui` para una vista; reciben datos y callbacks                                              |
+| `features/*/pages`         | Un paso del flujo: conectan hooks con componentes                                                           |
+| `features/*/hooks`         | Estado de formularios, validación y orquestación (`useCardForm`, `usePaymentStep`, `useTransactionPolling`) |
+| `features/*/store`         | Slices, thunks y selectores; los adaptadores llegan por `extraArgument`, así los tests usan fakes           |
+| `features/checkout/domain` | Funciones puras sin React ni Redux                                                                          |
+
+**Flujo:** Producto → modal de tarjeta y entrega → resumen (backdrop) → resultado → producto con el stock actualizado. El paso actual vive en el slice `checkout`; `app/` compone las páginas y conecta el pedido del checkout con el pago de `transaction`.
+
+**Seguridad de la tarjeta:**
+
+- El número y el CVC existen solo en el estado local de `useCardForm`. El navegador los tokeniza directo con la pasarela usando la llave **pública**; al backend llegan solo el token, los últimos 4 dígitos y la marca.
+- La tokenización y el pago usan thunks simples, no `createAsyncThunk`, porque este copia su argumento en `meta.arg` de cada acción y la tarjeta o el token quedarían visibles para middlewares y devtools. Un test verifica que ninguna acción contiene el número ni el CVC.
+- El token vive solo en memoria: nunca se persiste y se descarta al mostrar el resultado.
+
+**Resiliencia:** un listener del store guarda en `localStorage` (vía `safe-storage`) el paso, el producto elegido, los datos de entrega y la última transacción. Al recargar, la sesión se valida con Zod y se retoma: si estaba en el resumen vuelve al formulario de pago (el token no se guarda), y si la transacción sigue `PENDING` continúa el polling (cada 3 s, hasta 20 intentos, luego un botón para consultar de nuevo). Al terminar la compra la sesión se borra.
+
+**Otros detalles:** doble clic protegido (el botón queda en `loading` y el thunk ignora un segundo pago en curso); errores de validación al salir del campo o al enviar, enlazados con `aria-describedby`; foco atrapado en modal y backdrop; el foco pasa al título del resultado; imágenes WebP con `width`/`height`, la principal con `fetchpriority="high"` y el resto `loading="lazy"`.
+
+**Aceptación de contratos:** la pasarela exige que el cliente acepte su política y la autorización de datos personales. El endpoint de la pasarela que entrega esos tokens no permite CORS desde el navegador, así que la API los reenvía en `GET /payments/acceptance-tokens`; el resumen muestra ambos enlaces y el pago se habilita solo con las dos casillas marcadas.
+
+**Montos del resumen:** el resumen muestra producto + tarifa base + envío con `VITE_BASE_FEE_IN_CENTS` y `VITE_DELIVERY_FEE_IN_CENTS` (por defecto los mismos valores de la API). Es solo una vista previa: el backend calcula y cobra el total, y el resultado muestra el monto que devolvió la API.
+
+**Reglas que verifica el lint en web:** hooks de Redux tipados obligatorios; `shared/ui` y `features/*/components` no pueden importar Redux, `api/`, `store/` ni el cliente HTTP; `features/*/domain` no importa React ni Redux; `store/` no toca `localStorage`; `fetch` y `localStorage` solo en `shared/lib`; `import.meta.env` solo en `shared/config`. dependency-cruiser exige que una feature use a otra solo por su `index.ts` y que `shared/` no dependa de features ni de `app/`.
+
 ## Modelo de datos
 
 Cuatro tablas DynamoDB en modo on-demand, con clave de partición `id` (UUID) y prefijo por entorno (`DYNAMODB_TABLE_PREFIX`).
@@ -181,10 +228,12 @@ Todos los errores tienen la forma `{ statusCode, error, message }`. Los DTOs rec
 
 | Paquete | Statements | Branches | Functions | Lines   |
 | ------- | ---------- | -------- | --------- | ------- |
-| api     | 99.55 %    | 98.63 %  | 99.5 %    | 99.79 % |
-| web     | 100 %      | 100 %    | 100 %     | 100 %   |
+| api     | 99.56 %    | 98.64 %  | 99.52 %   | 99.79 % |
+| web     | 99.9 %     | 97.62 %  | 99.59 %   | 99.88 % |
 
-API: 290 tests (dominio, casos de uso con fakes en memoria, adaptadores con mocks de DynamoDB y HTTP, y e2e ligeros con Nest real). Las ramas sin cubrir son comprobaciones defensivas inalcanzables (transiciones ya garantizadas y el `assertNever` del mapeo de errores).
+API: 296 tests (dominio, casos de uso con fakes en memoria, adaptadores con mocks de DynamoDB y HTTP, y e2e ligeros con Nest real). Las ramas sin cubrir son comprobaciones defensivas inalcanzables (transiciones ya garantizadas y el `assertNever` del mapeo de errores).
+
+Web: 221 tests (dominio puro, slices y thunks con fakes, componentes y páginas con React Testing Library por rol y texto, el flujo completo de compra en `app.spec.tsx` y la recuperación tras recargar).
 
 _Se actualiza al cerrar cada fase._
 
