@@ -1,22 +1,20 @@
-import { type DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
-import type { InfrastructureError } from '@shared/domain-error';
-import { dynamoCall } from '@shared/infrastructure/dynamodb/dynamo-call';
-import { ok, type Result } from '@shared/result';
-import type { Delivery } from '@modules/deliveries/domain/delivery';
+import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
+import type { Delivery } from '@modules/deliveries/domain/delivery.entity';
 import type { DeliveryRepositoryPort } from '@modules/deliveries/domain/delivery-repository.port';
+import type { InfrastructureError } from '@shared/domain-error';
+import { DynamoRepository } from '@shared/infrastructure/dynamodb/dynamo.repository';
+import type { Result } from '@shared/result';
+import { deliveryItemMapper } from './delivery-item.mapper';
 
-export class DynamoDeliveryRepository implements DeliveryRepositoryPort {
-  constructor(
-    private readonly client: DynamoDBDocumentClient,
-    private readonly tableName: string,
-  ) {}
+export class DynamoDeliveryRepository
+  extends DynamoRepository<Delivery>
+  implements DeliveryRepositoryPort
+{
+  constructor(client: DynamoDBDocumentClient, tableName: string) {
+    super(client, tableName, deliveryItemMapper);
+  }
 
   findById(id: string): Promise<Result<Delivery | null, InfrastructureError>> {
-    return dynamoCall('deliveries.findById', async () => {
-      const { Item } = await this.client.send(
-        new GetCommand({ TableName: this.tableName, Key: { id } }),
-      );
-      return ok((Item as Delivery | undefined) ?? null);
-    });
+    return this.getById(id);
   }
 }

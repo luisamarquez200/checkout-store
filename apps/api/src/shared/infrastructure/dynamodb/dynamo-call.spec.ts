@@ -1,8 +1,7 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { Logger } from '@nestjs/common';
 import { infrastructureError } from '@shared/domain-error';
-import { err, ok } from '@shared/result';
-import { dynamoCall, isConditionalCheckFailure, toInfrastructureError } from './dynamo-call';
+import { isConditionalCheckFailure, toInfrastructureError } from './dynamo-call';
 
 describe('dynamo call helpers', () => {
   beforeEach(() => {
@@ -11,16 +10,10 @@ describe('dynamo call helpers', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it('returns the result of a successful call', async () => {
-    await expect(dynamoCall('get', async () => ok(1))).resolves.toEqual(ok(1));
-  });
+  it('turns thrown errors into a generic infrastructure error', () => {
+    const result = toInfrastructureError('get', new Error('secret details'));
 
-  it('turns thrown errors into a generic infrastructure error', async () => {
-    const result = await dynamoCall('get', async () => {
-      throw new Error('secret details');
-    });
-
-    expect(result).toEqual(err(infrastructureError('Persistence operation get failed')));
+    expect(result).toEqual(infrastructureError('Persistence operation get failed'));
   });
 
   it('logs only the error name', () => {

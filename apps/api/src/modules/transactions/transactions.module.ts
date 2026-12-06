@@ -22,9 +22,9 @@ import type { ReferenceGenerator } from '@modules/transactions/domain/reference-
 import type { TransactionRepositoryPort } from '@modules/transactions/domain/transaction-repository.port';
 import { PaymentWebhooksController } from '@modules/transactions/infrastructure/http/payment-webhooks.controller';
 import { TransactionsController } from '@modules/transactions/infrastructure/http/transactions.controller';
-import { HttpPaymentGateway } from '@modules/transactions/infrastructure/payment-gateway/http-payment-gateway';
-import { PaymentEventVerifier } from '@modules/transactions/infrastructure/payment-gateway/payment-event-verifier';
-import { DynamoOrderFulfillment } from '@modules/transactions/infrastructure/persistence/dynamo-order-fulfillment';
+import { HttpPaymentGatewayAdapter } from '@modules/transactions/infrastructure/payment-gateway/http-payment-gateway.adapter';
+import { PaymentEventVerifierAdapter } from '@modules/transactions/infrastructure/payment-gateway/payment-event-verifier.adapter';
+import { DynamoOrderFulfillmentAdapter } from '@modules/transactions/infrastructure/persistence/dynamo-order-fulfillment.adapter';
 import { DynamoTransactionRepository } from '@modules/transactions/infrastructure/persistence/dynamo-transaction.repository';
 import {
   ORDER_FULFILLMENT,
@@ -47,18 +47,18 @@ import {
     {
       provide: ORDER_FULFILLMENT,
       useFactory: (client: DynamoDBDocumentClient, tables: TableNames) =>
-        new DynamoOrderFulfillment(client, tables),
+        new DynamoOrderFulfillmentAdapter(client, tables),
       inject: [DYNAMODB_CLIENT, TABLE_NAMES],
     },
     {
       provide: PAYMENT_GATEWAY,
-      useFactory: (config: AppConfig) => new HttpPaymentGateway(config.paymentGateway),
+      useFactory: (config: AppConfig) => new HttpPaymentGatewayAdapter(config.paymentGateway),
       inject: [APP_CONFIG],
     },
     {
       provide: PAYMENT_EVENT_VERIFIER,
       useFactory: (config: AppConfig) =>
-        new PaymentEventVerifier(config.paymentGateway.eventsSecret),
+        new PaymentEventVerifierAdapter(config.paymentGateway.eventsSecret),
       inject: [APP_CONFIG],
     },
     {

@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsEmail,
-  IsIn,
+  IsEnum,
   IsInt,
   IsOptional,
   IsString,
@@ -14,7 +14,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import type { CreateTransactionCommand } from '@modules/transactions/application/create-transaction.use-case';
-import type { CardBrand } from '@modules/transactions/domain/transaction';
+import { CardBrand } from '@modules/transactions/domain/card-summary.value-object';
 
 export class CustomerDto {
   @ApiProperty({ example: 'Ana Gómez' })
@@ -54,8 +54,8 @@ export class DeliveryAddressDto {
 }
 
 export class CardSummaryDto {
-  @ApiProperty({ enum: ['VISA', 'MASTERCARD'] })
-  @IsIn(['VISA', 'MASTERCARD'])
+  @ApiProperty({ enum: CardBrand })
+  @IsEnum(CardBrand)
   brand!: CardBrand;
 
   @ApiProperty({ example: '4242' })

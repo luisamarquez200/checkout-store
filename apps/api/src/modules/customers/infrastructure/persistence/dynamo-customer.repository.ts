@@ -1,50 +1,30 @@
-import {
-  type DynamoDBDocumentClient,
-  GetCommand,
-  PutCommand,
-  QueryCommand,
-} from '@aws-sdk/lib-dynamodb';
-import type { InfrastructureError } from '@shared/domain-error';
-import { dynamoCall } from '@shared/infrastructure/dynamodb/dynamo-call';
-import { CUSTOMERS_BY_EMAIL_INDEX } from '@shared/infrastructure/dynamodb/tables';
-import { ok, type Result } from '@shared/result';
-import type { Customer } from '@modules/customers/domain/customer';
+import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
+import type { Customer } from '@modules/customers/domain/customer.entity';
 import type { CustomerRepositoryPort } from '@modules/customers/domain/customer-repository.port';
+import type { Email } from '@modules/customers/domain/email.value-object';
+import type { InfrastructureError } from '@shared/domain-error';
+import { DynamoRepository } from '@shared/infrastructure/dynamodb/dynamo.repository';
+import { CUSTOMERS_BY_EMAIL_INDEX } from '@shared/infrastructure/dynamodb/tables';
+import { map, type Result } from '@shared/result';
+import { customerItemMapper } from './customer-item.mapper';
 
-export class DynamoCustomerRepository implements CustomerRepositoryPort {
-  constructor(
-    private readonly client: DynamoDBDocumentClient,
-    private readonly tableName: string,
-  ) {}
+export class DynamoCustomerRepository
+  extends DynamoRepository<Customer>
+  implements CustomerRepositoryPort
+{
+  constructor(client: DynamoDBDocumentClient, tableName: string) {
+    super(client, tableName, customerItemMapper);
+  }
 
   findById(id: string): Promise<Result<Customer | null, InfrastructureError>> {
-    return dynamoCall('customers.findById', async () => {
-      const { Item } = await this.client.send(
-        new GetCommand({ TableName: this.tableName, Key: { id } }),
-      );
-      return ok((Item as Customer | undefined) ?? null);
-    });
+    return this.getById(id);
   }
 
-  findByEmail(email: string): Promise<Result<Customer | null, InfrastructureError>> {
-    return dynamoCall('customers.findByEmail', async () => {
-      const { Items } = await this.client.send(
-        new QueryCommand({
-          TableName: this.tableName,
-          IndexName: CUSTOMERS_BY_EMAIL_INDEX,
-          KeyConditionExpression: 'email = :email',
-          ExpressionAttributeValues: { ':email': email },
-          Limit: 1,
-        }),
-      );
-      return ok((Items?.[0] as Customer | undefined) ?? null);
-    });
+  findByEmail(email: Email): Promise<Result<Customer | null, InfrastructureError>> {
+    return this.queryFirst(CUSTOMERS_BY_EMAIL_INDEX, 'email', email.value);
   }
 
-  save(customer: Customer): Promise<Result<Customer, InfrastructureError>> {
-    return dynamoCall('customers.save', async () => {
-      await this.client.send(new PutCommand({ TableName: this.tableName, Item: customer }));
-      return ok(customer);
-    });
+  async save(customer: Customer): Promise<Result<Customer, InfrastructureError>> {
+    return map(await this.put(customer), () => customer);
   }
 }

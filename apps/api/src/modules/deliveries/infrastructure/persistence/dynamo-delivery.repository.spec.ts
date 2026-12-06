@@ -1,27 +1,37 @@
 import { GetCommand } from '@aws-sdk/lib-dynamodb';
-import { buildDelivery } from '@test/fixtures/deliveries';
-import { setupDynamoMock } from '@test/fixtures/dynamodb';
-import { ok } from '@shared/result';
+import { infrastructureError } from '@shared/domain-error';
+import { err, ok } from '@shared/result';
+import { aDelivery, anAddress } from '@test/builders/delivery.builder';
+import { setupDynamoMock } from '@test/support/dynamodb-mock';
+import { deliveryItemMapper, toAddressItem } from './delivery-item.mapper';
 import { DynamoDeliveryRepository } from './dynamo-delivery.repository';
 
 describe('DynamoDeliveryRepository', () => {
   const { dynamo, client } = setupDynamoMock();
   const repository = new DynamoDeliveryRepository(client, 'deliveries');
+  const delivery = aDelivery().build();
+  const item = deliveryItemMapper.toItem(delivery);
 
   beforeEach(() => dynamo.reset());
 
-  it('finds a delivery by id', async () => {
-    const delivery = buildDelivery();
-    dynamo.on(GetCommand, { TableName: 'deliveries', Key: { id: delivery.id } }).resolves({
-      Item: delivery,
+  it('maps a delivery to an item and back', () => {
+    expect(item).toMatchObject({
+      quantity: 1,
+      status: 'PENDING',
+      address: toAddressItem(anAddress()),
     });
-
-    await expect(repository.findById(delivery.id)).resolves.toEqual(ok(delivery));
+    expect(deliveryItemMapper.fromItem(item)).toEqual(ok(delivery));
   });
 
-  it('returns null for a missing delivery', async () => {
-    dynamo.on(GetCommand).resolves({});
+  it('reports an item with an invalid quantity as corrupted', () => {
+    expect(deliveryItemMapper.fromItem({ ...item, quantity: 0 })).toEqual(
+      err(infrastructureError('Stored delivery is corrupted')),
+    );
+  });
 
-    await expect(repository.findById('missing')).resolves.toEqual(ok(null));
+  it('finds a delivery by id', async () => {
+    dynamo.on(GetCommand).resolves({ Item: item });
+
+    await expect(repository.findById(delivery.id)).resolves.toEqual(ok(delivery));
   });
 });

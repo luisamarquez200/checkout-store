@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { z } from 'zod';
-import type { Fees } from '@modules/transactions/domain/amounts';
+import type { FeesInCents } from '@modules/transactions/domain/transaction-amounts.value-object';
 import { err, ok, type Result } from '@shared/result';
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -34,7 +34,7 @@ export interface AppConfig {
   port: number;
   logLevel: LogLevel;
   corsOrigins: string[];
-  fees: Fees;
+  fees: FeesInCents;
   dynamo: DynamoConfig;
   paymentGateway: PaymentGatewayConfig;
 }

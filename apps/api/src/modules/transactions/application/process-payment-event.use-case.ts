@@ -1,18 +1,15 @@
 import {
-  type InfrastructureError,
-  type InvalidStateError,
-  type NotFoundError,
-  invalidState,
-  notFound,
-} from '@shared/domain-error';
-import { err, ok, type Result } from '@shared/result';
-import {
   isFinalStatus,
   type Transaction,
   type TransactionStatus,
-} from '@modules/transactions/domain/transaction';
+} from '@modules/transactions/domain/transaction.entity';
 import type { TransactionRepositoryPort } from '@modules/transactions/domain/transaction-repository.port';
-import type { FinalizeTransactionUseCase } from './finalize-transaction.use-case';
+import { invalidState, notFound } from '@shared/domain-error';
+import { err, ok, type Result } from '@shared/result';
+import type {
+  FinalizeTransactionError,
+  FinalizeTransactionUseCase,
+} from './finalize-transaction.use-case';
 
 /** A payment event whose signature was already verified by the infrastructure layer. */
 export interface PaymentEvent {
@@ -24,24 +21,20 @@ export interface PaymentEvent {
   statusMessage?: string;
 }
 
-export type ProcessPaymentEventError = NotFoundError | InvalidStateError | InfrastructureError;
-
 export class ProcessPaymentEventUseCase {
   constructor(
     private readonly transactions: TransactionRepositoryPort,
     private readonly finalizeTransaction: Pick<FinalizeTransactionUseCase, 'execute'>,
   ) {}
 
-  async execute(event: PaymentEvent): Promise<Result<Transaction, ProcessPaymentEventError>> {
+  async execute(event: PaymentEvent): Promise<Result<Transaction, FinalizeTransactionError>> {
     const found = await this.transactions.findByReference(event.reference);
     if (!found.ok) return found;
     if (!found.value) return err(notFound('Transaction', event.reference));
 
     const transaction = found.value;
-    if (
-      event.amountInCents !== transaction.amounts.totalInCents ||
-      event.currency !== transaction.currency
-    ) {
+    const { total } = transaction.amounts;
+    if (event.amountInCents !== total.amountInCents || event.currency !== total.currency) {
       return err(invalidState('Payment event does not match the transaction'));
     }
     if (!isFinalStatus(event.status)) return ok(transaction);

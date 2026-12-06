@@ -1,3 +1,4 @@
+import { unwrap } from '@test/support/unwrap';
 import { createReferenceGenerator, systemClock, uuidGenerator } from './random-ids';
 
 describe('random ids', () => {
@@ -15,8 +16,8 @@ describe('random ids', () => {
   it('builds unique references from the clock and random bytes', () => {
     const generator = createReferenceGenerator({ now: () => new Date(1_700_000_000_000) });
 
-    const first = generator.generate();
-    const second = generator.generate();
+    const first = unwrap(generator.generate()).value;
+    const second = unwrap(generator.generate()).value;
 
     expect(first).toMatch(/^CS-LOYW3V28-[0-9A-F]{8}$/);
     expect(first).not.toBe(second);

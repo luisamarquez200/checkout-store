@@ -12,9 +12,9 @@ import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { unwrapOrThrow } from '@shared/infrastructure/http/to-http-exception';
 import { CreateTransactionUseCase } from '@modules/transactions/application/create-transaction.use-case';
 import { GetTransactionStatusUseCase } from '@modules/transactions/application/get-transaction-status.use-case';
-import type { Transaction } from '@modules/transactions/domain/transaction';
 import { CreateTransactionDto } from './create-transaction.dto';
-import { TransactionResponse } from './transaction.response';
+import { TransactionResponseDto } from './transaction-response.dto';
+import { toTransactionResponse } from './transaction-response.mapper';
 
 export const CREATE_TRANSACTION_LIMIT = { limit: 10, ttl: 60_000 };
 
@@ -29,22 +29,22 @@ export class TransactionsController {
   @Post()
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: CREATE_TRANSACTION_LIMIT })
-  @ApiCreatedResponse({ type: TransactionResponse })
+  @ApiCreatedResponse({ type: TransactionResponseDto })
   @ApiBadRequestResponse()
   @ApiNotFoundResponse()
   @ApiConflictResponse({ description: 'Not enough stock' })
   @ApiTooManyRequestsResponse()
-  async create(@Body() dto: CreateTransactionDto): Promise<Transaction> {
-    return unwrapOrThrow(await this.createTransaction.execute(dto));
+  async create(@Body() dto: CreateTransactionDto): Promise<TransactionResponseDto> {
+    return toTransactionResponse(unwrapOrThrow(await this.createTransaction.execute(dto)));
   }
 
   @Get(':id')
   @ApiOkResponse({
-    type: TransactionResponse,
+    type: TransactionResponseDto,
     description: 'Asks the payment gateway for updates while the transaction is PENDING',
   })
   @ApiNotFoundResponse()
-  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<Transaction> {
-    return unwrapOrThrow(await this.getTransactionStatus.execute(id));
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<TransactionResponseDto> {
+    return toTransactionResponse(unwrapOrThrow(await this.getTransactionStatus.execute(id)));
   }
 }

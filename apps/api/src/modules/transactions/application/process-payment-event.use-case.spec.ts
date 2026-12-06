@@ -1,78 +1,88 @@
-import { buildTransaction, mockTransactionRepository } from '@test/fixtures/transactions';
+import { TransactionStatus } from '@modules/transactions/domain/transaction.entity';
 import { infrastructureError, invalidState, notFound } from '@shared/domain-error';
 import { err, ok } from '@shared/result';
+import { aProduct } from '@test/builders/product.builder';
+import { aTransaction, EXTERNAL_ID, REFERENCE } from '@test/builders/transaction.builder';
+import { InMemoryDeliveryRepository } from '@test/fakes/in-memory-delivery.repository';
+import { InMemoryOrderFulfillment } from '@test/fakes/in-memory-order-fulfillment';
+import { InMemoryProductRepository } from '@test/fakes/in-memory-product.repository';
+import { InMemoryTransactionRepository } from '@test/fakes/in-memory-transaction.repository';
+import { fixedClock, LATER, sequentialIds } from '@test/support/time';
+import { FinalizeTransactionUseCase } from './finalize-transaction.use-case';
 import { type PaymentEvent, ProcessPaymentEventUseCase } from './process-payment-event.use-case';
 
+const pending = aTransaction().withExternalId().build();
+
+const anEvent = (overrides: Partial<PaymentEvent> = {}): PaymentEvent => ({
+  reference: REFERENCE,
+  externalId: EXTERNAL_ID,
+  status: TransactionStatus.DECLINED,
+  amountInCents: pending.amounts.total.amountInCents,
+  currency: 'COP',
+  statusMessage: 'Fondos insuficientes',
+  ...overrides,
+});
+
+const setup = () => {
+  const products = new InMemoryProductRepository([aProduct().build()]);
+  const transactions = new InMemoryTransactionRepository([pending]);
+  const fulfillment = new InMemoryOrderFulfillment(
+    products,
+    transactions,
+    new InMemoryDeliveryRepository(),
+  );
+  const finalize = new FinalizeTransactionUseCase(
+    transactions,
+    fulfillment,
+    sequentialIds(),
+    fixedClock(LATER),
+  );
+  return { transactions, useCase: new ProcessPaymentEventUseCase(transactions, finalize) };
+};
+
 describe('ProcessPaymentEventUseCase', () => {
-  const pending = buildTransaction();
+  it('returns NOT_FOUND for an unknown reference', async () => {
+    const { useCase } = setup();
 
-  const buildEvent = (overrides: Partial<PaymentEvent> = {}): PaymentEvent => ({
-    reference: pending.reference,
-    externalId: 'ext-1',
-    status: 'APPROVED',
-    amountInCents: pending.amounts.totalInCents,
-    currency: 'COP',
-    statusMessage: 'OK',
-    ...overrides,
+    await expect(useCase.execute(anEvent({ reference: 'CS-UNKNOWN' }))).resolves.toEqual(
+      err(notFound('Transaction', 'CS-UNKNOWN')),
+    );
   });
 
-  const setup = () => {
-    const transactions = mockTransactionRepository();
-    const finalizeTransaction = { execute: jest.fn() };
-    transactions.findByReference.mockResolvedValue(ok(pending));
-    const useCase = new ProcessPaymentEventUseCase(transactions, finalizeTransaction);
-    return { transactions, finalizeTransaction, useCase };
-  };
+  it('propagates infrastructure errors while loading the transaction', async () => {
+    const { transactions, useCase } = setup();
+    jest
+      .spyOn(transactions, 'findByReference')
+      .mockResolvedValueOnce(err(infrastructureError('down')));
 
-  it('finalizes the transaction found by reference', async () => {
-    const { transactions, finalizeTransaction, useCase } = setup();
-    const approved = buildTransaction({ status: 'APPROVED', externalId: 'ext-1' });
-    finalizeTransaction.execute.mockResolvedValue(ok(approved));
-
-    await expect(useCase.execute(buildEvent())).resolves.toEqual(ok(approved));
-    expect(transactions.findByReference).toHaveBeenCalledWith(pending.reference);
-    expect(finalizeTransaction.execute).toHaveBeenCalledWith({
-      transactionId: pending.id,
-      status: 'APPROVED',
-      externalId: 'ext-1',
-      statusMessage: 'OK',
-    });
-  });
-
-  it('ignores non final events', async () => {
-    const { finalizeTransaction, useCase } = setup();
-
-    await expect(useCase.execute(buildEvent({ status: 'PENDING' }))).resolves.toEqual(ok(pending));
-    expect(finalizeTransaction.execute).not.toHaveBeenCalled();
+    await expect(useCase.execute(anEvent())).resolves.toEqual(err(infrastructureError('down')));
   });
 
   it.each([
     ['amount', { amountInCents: 1 }],
     ['currency', { currency: 'USD' }],
-  ])('rejects events whose %s does not match the transaction', async (_field, overrides) => {
-    const { finalizeTransaction, useCase } = setup();
+  ])('rejects an event whose %s does not match the transaction', async (_field, overrides) => {
+    const { useCase } = setup();
 
-    await expect(useCase.execute(buildEvent(overrides))).resolves.toEqual(
+    await expect(useCase.execute(anEvent(overrides))).resolves.toEqual(
       err(invalidState('Payment event does not match the transaction')),
     );
-    expect(finalizeTransaction.execute).not.toHaveBeenCalled();
   });
 
-  it('returns NOT_FOUND for an unknown reference', async () => {
-    const { transactions, useCase } = setup();
-    transactions.findByReference.mockResolvedValue(ok(null));
+  it('ignores an event that is still PENDING', async () => {
+    const { useCase } = setup();
 
-    await expect(useCase.execute(buildEvent({ reference: 'unknown' }))).resolves.toEqual(
-      err(notFound('Transaction', 'unknown')),
+    await expect(useCase.execute(anEvent({ status: TransactionStatus.PENDING }))).resolves.toEqual(
+      ok(pending),
     );
   });
 
-  it('propagates infrastructure errors', async () => {
+  it('finalizes the transaction with the event status', async () => {
     const { transactions, useCase } = setup();
-    transactions.findByReference.mockResolvedValue(err(infrastructureError('db down')));
 
-    await expect(useCase.execute(buildEvent())).resolves.toEqual(
-      err(infrastructureError('db down')),
-    );
+    const result = await useCase.execute(anEvent());
+
+    expect(result.ok && result.value.status).toBe(TransactionStatus.DECLINED);
+    expect(transactions.get(pending.id)?.statusMessage).toBe('Fondos insuficientes');
   });
 });

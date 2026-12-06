@@ -1,25 +1,39 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
-import type { DomainError } from '@shared/domain-error';
+import { type DomainError, ErrorCode } from '@shared/domain-error';
 import type { Result } from '@shared/result';
 
-const STATUS_BY_ERROR: Record<DomainError['type'], HttpStatus> = {
-  INVALID_INPUT: HttpStatus.BAD_REQUEST,
-  NOT_FOUND: HttpStatus.NOT_FOUND,
-  OUT_OF_STOCK: HttpStatus.CONFLICT,
-  INVALID_STATE: HttpStatus.CONFLICT,
-  PAYMENT_GATEWAY_ERROR: HttpStatus.BAD_GATEWAY,
-  INFRASTRUCTURE_ERROR: HttpStatus.INTERNAL_SERVER_ERROR,
+const UNEXPECTED_ERROR_MESSAGE = 'Unexpected error';
+
+interface HttpErrorShape {
+  status: HttpStatus;
+  message: string | string[];
+}
+
+const assertNever = (value: never): never => {
+  throw new Error(`Unhandled error: ${JSON.stringify(value)}`);
 };
 
-const messageOf = (error: DomainError): string | string[] => {
-  if (error.type === 'INVALID_INPUT') return error.details;
-  if (error.type === 'INFRASTRUCTURE_ERROR') return 'Unexpected error';
-  return error.message;
+const toHttpErrorShape = (error: DomainError): HttpErrorShape => {
+  switch (error.type) {
+    case ErrorCode.INVALID_INPUT:
+      return { status: HttpStatus.BAD_REQUEST, message: error.details };
+    case ErrorCode.NOT_FOUND:
+      return { status: HttpStatus.NOT_FOUND, message: error.message };
+    case ErrorCode.OUT_OF_STOCK:
+    case ErrorCode.INVALID_STATE:
+      return { status: HttpStatus.CONFLICT, message: error.message };
+    case ErrorCode.PAYMENT_GATEWAY_ERROR:
+      return { status: HttpStatus.BAD_GATEWAY, message: error.message };
+    case ErrorCode.INFRASTRUCTURE_ERROR:
+      return { status: HttpStatus.INTERNAL_SERVER_ERROR, message: UNEXPECTED_ERROR_MESSAGE };
+    default:
+      return assertNever(error);
+  }
 };
 
 export const toHttpException = (error: DomainError): HttpException => {
-  const message = messageOf(error);
-  return new HttpException({ code: error.type, message }, STATUS_BY_ERROR[error.type]);
+  const { status, message } = toHttpErrorShape(error);
+  return new HttpException({ code: error.type, message }, status);
 };
 
 /** Controllers end the railway here: a success becomes the response body, a failure an HTTP error. */

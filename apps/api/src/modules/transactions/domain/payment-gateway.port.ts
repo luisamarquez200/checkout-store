@@ -1,11 +1,11 @@
 import type { PaymentGatewayError } from '@shared/domain-error';
+import type { Money } from '@shared/domain/money.value-object';
 import type { Result } from '@shared/result';
-import type { TransactionStatus } from './transaction';
+import type { TransactionStatus } from './transaction.entity';
 
 export interface PaymentRequest {
   reference: string;
-  amountInCents: number;
-  currency: 'COP';
+  amount: Money;
   customerEmail: string;
   cardToken: string;
   installments: number;
