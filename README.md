@@ -77,21 +77,35 @@ El backend sigue una **arquitectura hexagonal (Ports & Adapters)**. Las dependen
 
 ```
 apps/api/src/
+  app/                  AppModule y configuración HTTP (Helmet, CORS, prefijo, filtros, Swagger)
+  config/               configuración validada con Zod al arrancar (único lugar con process.env)
   shared/
     result.ts           Result<T, E>, ok, err, map, andThen, combine
-    domain-error.ts     errores tipados (unión discriminada por `type`)
-    validation.ts       validadores puros de campos
+    domain-error.ts     códigos y errores tipados (unión discriminada por `type`)
+    domain/             value objects compartidos: Money, Quantity
     ports/              IdGenerator, Clock
+    infrastructure/     DynamoDB (repositorio base genérico), HTTP, logging
   modules/
     products/ customers/ deliveries/ transactions/
-      domain/           entidades, reglas puras y puertos (interfaces)
-      application/      casos de uso: dependen solo de puertos
-      infrastructure/   adaptadores HTTP, DynamoDB y pasarela (fase 2)
+      index.ts          API pública del módulo (dominio + tokens)
+      domain/           entidades, value objects y puertos (*.entity.ts, *.value-object.ts, *.port.ts)
+      application/      casos de uso (*.use-case.ts): dependen solo de puertos
+      infrastructure/   http/ (controllers, DTOs, mappers), persistence/ (repositorios, mappers), adaptadores
+apps/api/test/
+  builders/             aProduct().withStock(0).build(), aTransaction().approved().build(), ...
+  fakes/                repositorios, pasarela y fulfillment en memoria que implementan los puertos
+  support/              app de pruebas, reloj fijo, mock de DynamoDB
 ```
 
-- **Dominio:** TypeScript puro, sin Nest, AWS ni HTTP. Contiene entidades, validaciones, cálculo de montos y transiciones de estado.
-- **Aplicación:** clases planas con un método `execute`. Reciben los puertos por constructor, así que se prueban con mocks y no dependen del framework.
-- **Infraestructura:** implementa los puertos (DynamoDB, pasarela de pagos) y expone HTTP. Los controllers solo validan el DTO, llaman al caso de uso y traducen el `Result` a HTTP.
+- **Dominio:** TypeScript puro. Entidades inmutables con fábricas (`Transaction.create`) y transiciones que protegen sus reglas (`transaction.finalize()` solo desde `PENDING`, devuelve `Result`). Los value objects (`Money`, `Quantity`, `Email`, `TransactionReference`, …) se crean con `create()` y validan al construirse.
+- **Aplicación:** clases planas con un método `execute`. Reciben los puertos por constructor (tokens de Nest en `*.tokens.ts`), así que se prueban con fakes en memoria y no dependen del framework.
+- **Infraestructura:** implementa los puertos y expone HTTP. Los datos externos (items de DynamoDB, respuestas y eventos de la pasarela) entran como `unknown` y se validan con Zod. Los mappers traducen item ⇄ entidad ⇄ DTO de respuesta: nunca se devuelve un item de BD ni una entidad por HTTP.
+
+**Reglas que verifica el lint** (`npm run lint`):
+
+- ESLint con tipos (`strictTypeChecked`): sin `any`, sin `no-unsafe-*`, sin `@ts-ignore`, sin aserciones de tipo y `switch` exhaustivos.
+- Fronteras: `domain` no importa Nest, AWS, Zod, configuración, `application` ni `infrastructure`; `application` no importa infraestructura ni frameworks. Sin rutas `../` (se usan los alias `@app`, `@config`, `@modules`, `@shared`, `@test`).
+- dependency-cruiser: sin dependencias circulares, un módulo usa a otro solo por su `index.ts`, `shared/` no depende de los módulos y el código de producción no importa ayudas de test.
 
 ### Railway Oriented Programming
 
@@ -160,14 +174,16 @@ Todos los errores tienen la forma `{ statusCode, error, message }`. Los DTOs rec
 
 **Seguridad:** Helmet, CORS restringido a `CORS_ORIGIN`, rate limiting en `POST /transactions`, logs JSON (pino) que ocultan headers de autenticación y cuerpos de petición, y errores de infraestructura o de la pasarela que nunca exponen detalles internos.
 
+**Trazabilidad:** cada respuesta lleva el header `x-correlation-id` (se reutiliza el que envía el cliente si es válido) y todos los logs de esa petición incluyen el mismo `correlationId`.
+
 ## Cobertura de tests
 
-| Paquete | Statements | Branches | Functions | Lines |
-| ------- | ---------- | -------- | --------- | ----- |
-| api     | 100 %      | 100 %    | 100 %     | 100 % |
-| web     | 100 %      | 100 %    | 100 %     | 100 % |
+| Paquete | Statements | Branches | Functions | Lines   |
+| ------- | ---------- | -------- | --------- | ------- |
+| api     | 99.55 %    | 98.63 %  | 99.5 %    | 99.79 % |
+| web     | 100 %      | 100 %    | 100 %     | 100 %   |
 
-API: 247 tests (unitarios de dominio y casos de uso, adaptadores con mocks de DynamoDB y HTTP, y e2e ligeros de controllers con Nest real).
+API: 290 tests (dominio, casos de uso con fakes en memoria, adaptadores con mocks de DynamoDB y HTTP, y e2e ligeros con Nest real). Las ramas sin cubrir son comprobaciones defensivas inalcanzables (transiciones ya garantizadas y el `assertNever` del mapeo de errores).
 
 _Se actualiza al cerrar cada fase._
 
