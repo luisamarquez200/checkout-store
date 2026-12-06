@@ -25,5 +25,4 @@ export const buildDelivery = (overrides: Partial<Delivery> = {}): Delivery => ({
 
 export const mockDeliveryRepository = (): jest.Mocked<DeliveryRepositoryPort> => ({
   findById: jest.fn(),
-  save: jest.fn(),
 });
