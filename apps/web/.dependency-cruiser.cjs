@@ -4,9 +4,10 @@ module.exports = {
     {
       name: 'no-circular',
       severity: 'error',
-      comment: 'Circular dependencies hide coupling and break initialization order.',
+      comment:
+        'Runtime cycles break initialization order. Type-only cycles (the typed hooks read the store type) are erased at build time.',
       from: {},
-      to: { circular: true },
+      to: { circular: true, viaOnly: { dependencyTypesNot: ['type-only'] } },
     },
     {
       name: 'feature-public-api',

@@ -13,6 +13,7 @@ const config: Config = {
     '\\.(png|jpe?g|webp|svg|gif)$': '<rootDir>/test/file-stub.ts',
     '^@/shared/config/env$': '<rootDir>/test/env.stub.ts',
     '^@/(.*)$': '<rootDir>/src/$1',
+    '^@test/(.*)$': '<rootDir>/test/$1',
   },
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',

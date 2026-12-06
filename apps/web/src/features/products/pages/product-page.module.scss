@@ -1,0 +1,29 @@
+@use '@/shared/styles/breakpoints' as bp;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+}
+
+.feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@include bp.from-tablet {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

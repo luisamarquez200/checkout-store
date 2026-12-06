@@ -17,4 +17,14 @@ describe('Card', () => {
 
     expect(screen.getByText('contenido').tagName).toBe('DIV');
   });
+
+  it('can be named by its heading', () => {
+    render(
+      <Card as="section" aria-labelledby="title">
+        <h2 id="title">Resumen</h2>
+      </Card>,
+    );
+
+    expect(screen.getByRole('region', { name: 'Resumen' })).toBeInTheDocument();
+  });
 });

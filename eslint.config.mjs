@@ -155,6 +155,10 @@ export default tseslint.config(
     rules: { 'no-restricted-syntax': 'off' },
   },
   {
+    files: ['apps/web/src/app/hooks.ts'],
+    rules: { 'no-restricted-imports': restrictImports() },
+  },
+  {
     files: ['apps/web/src/shared/ui/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': restrictWebImports(
