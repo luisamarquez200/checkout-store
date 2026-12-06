@@ -1,4 +1,4 @@
-import type { AppEnv } from '@/config/env';
+import type { AppEnv } from '@/shared/config/env';
 
 export const env: AppEnv = {
   apiUrl: 'http://localhost:3000/api/v1',

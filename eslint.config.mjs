@@ -22,12 +22,34 @@ const FRAMEWORK_AND_IO = [
   '@modules/*/infrastructure/*',
 ];
 
-/** `no-restricted-imports` replaces its options per override, so every layer repeats `../`. */
-const restrictImports = (forbidden = [], message = '') => [
+/** `no-restricted-imports` replaces its options per override, so every layer repeats the base. */
+const restrictImports = (forbidden = [], message = '', paths = []) => [
   'error',
   {
+    paths,
     patterns: [PARENT_IMPORT, ...(forbidden.length > 0 ? [{ group: forbidden, message }] : [])],
   },
+];
+
+const WEB_UNTYPED_HOOKS = [
+  {
+    name: 'react-redux',
+    importNames: ['useDispatch', 'useSelector'],
+    message: 'Use the typed useAppDispatch / useAppSelector from @/app/hooks',
+  },
+];
+
+const restrictWebImports = (forbidden = [], message = '') =>
+  restrictImports(forbidden, message, WEB_UNTYPED_HOOKS);
+
+const WEB_STATE_AND_IO = [
+  'react-redux',
+  '@reduxjs/toolkit',
+  '@/app/*',
+  '@/features/*/api/*',
+  '@/features/*/store/*',
+  '@/shared/lib/http-client',
+  '@/shared/lib/safe-storage',
 ];
 
 const API_DOMAIN = [
@@ -106,6 +128,74 @@ export default tseslint.config(
     extends: [reactHooks.configs.flat['recommended-latest'], reactRefresh.configs.vite],
     languageOptions: {
       globals: { ...globals.browser },
+    },
+    rules: {
+      'no-restricted-imports': restrictWebImports(),
+      'no-restricted-globals': [
+        'error',
+        { name: 'fetch', message: 'Use the http client in @/shared/lib or a feature api/' },
+        { name: 'localStorage', message: 'Use @/shared/lib/safe-storage' },
+        { name: 'sessionStorage', message: 'Use @/shared/lib/safe-storage' },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[object.type='MetaProperty'][property.name='env']",
+          message: 'Read configuration from @/shared/config/env',
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/web/src/shared/lib/**/*.ts', 'apps/web/test/**/*.{ts,tsx}', '**/*.spec.{ts,tsx}'],
+    rules: { 'no-restricted-globals': 'off' },
+  },
+  {
+    files: ['apps/web/src/shared/config/env.ts'],
+    rules: { 'no-restricted-syntax': 'off' },
+  },
+  {
+    files: ['apps/web/src/shared/ui/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': restrictWebImports(
+        [...WEB_STATE_AND_IO, '@/features/*'],
+        'shared/ui is presentation only: props in, callbacks out',
+      ),
+    },
+  },
+  {
+    files: ['apps/web/src/features/*/components/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': restrictWebImports(
+        WEB_STATE_AND_IO,
+        'Feature components receive data and callbacks by props; pages connect them',
+      ),
+    },
+  },
+  {
+    files: ['apps/web/src/features/*/domain/**/*.ts'],
+    rules: {
+      'no-restricted-imports': restrictWebImports(
+        [
+          ...WEB_STATE_AND_IO,
+          'react',
+          'react-dom',
+          '@/shared/ui/*',
+          '@/features/*/components/*',
+          '@/features/*/hooks/*',
+          '@/features/*/pages/*',
+        ],
+        'The checkout domain is pure TypeScript: no React, Redux or I/O',
+      ),
+    },
+  },
+  {
+    files: ['apps/web/src/features/*/store/**/*.ts'],
+    rules: {
+      'no-restricted-imports': restrictWebImports(
+        ['react', 'react-dom', '@/shared/ui/*', '@/shared/lib/safe-storage', '@/app/*'],
+        'Slices and thunks do not render nor touch storage; persistence lives in the app listener',
+      ),
     },
   },
   prettier,

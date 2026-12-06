@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { App } from './App';
+import { App } from './app';
 
 describe('App', () => {
   it('renders the store title', () => {

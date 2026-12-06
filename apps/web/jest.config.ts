@@ -11,13 +11,13 @@ const config: Config = {
   moduleNameMapper: {
     '\\.(css|scss)$': 'identity-obj-proxy',
     '\\.(png|jpe?g|webp|svg|gif)$': '<rootDir>/test/file-stub.ts',
-    '^(@/|\\.{1,2}/.*)?config/env$': '<rootDir>/test/env.stub.ts',
+    '^@/shared/config/env$': '<rootDir>/test/env.stub.ts',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
     '!src/main.tsx',
-    '!src/config/env.ts',
+    '!src/shared/config/env.ts',
     '!src/**/*.d.ts',
   ],
   coverageDirectory: 'coverage',
