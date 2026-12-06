@@ -19,7 +19,8 @@
     "build": "npm run build --workspaces --if-present",
     "db:up": "docker compose up -d dynamodb",
     "db:down": "docker compose down",
-    "db:setup": "npm run db:setup -w @checkout-store/api"
+    "db:setup": "npm run db:setup -w @checkout-store/api",
+    "seed": "npm run seed -w @checkout-store/api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
