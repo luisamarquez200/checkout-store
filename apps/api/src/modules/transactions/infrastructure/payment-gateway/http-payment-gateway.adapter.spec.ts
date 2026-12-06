@@ -148,6 +148,53 @@ describe('HttpPaymentGatewayAdapter', () => {
     });
   });
 
+  describe('getAcceptanceTokens', () => {
+    const merchant = {
+      data: {
+        id: 1,
+        name: 'Sandbox',
+        presigned_acceptance: {
+          acceptance_token: 'policy-jwt',
+          permalink: 'https://gateway.test/policy.pdf',
+          type: 'END_USER_POLICY',
+        },
+        presigned_personal_data_auth: {
+          acceptance_token: 'personal-jwt',
+          permalink: 'https://gateway.test/personal.pdf',
+          type: 'PERSONAL_DATA_AUTH',
+        },
+      },
+    };
+
+    it('reads the presigned contracts with the public key only', async () => {
+      const { fetchFn, gateway } = setup();
+      fetchFn.mockResolvedValue(jsonResponse(200, merchant));
+
+      await expect(gateway.getAcceptanceTokens()).resolves.toEqual(
+        ok({
+          endUserPolicy: { token: 'policy-jwt', permalink: 'https://gateway.test/policy.pdf' },
+          personalDataAuthorization: {
+            token: 'personal-jwt',
+            permalink: 'https://gateway.test/personal.pdf',
+          },
+        }),
+      );
+      const [url, init] = fetchFn.mock.calls[0] ?? [];
+      expect(url).toBe('https://gateway.test/v1/merchants/info');
+      expect(init?.method).toBe('GET');
+      expect(init?.headers).toEqual({ 'x-merchant-public-key': 'pub_test_x' });
+    });
+
+    it('treats a merchant without contracts as UNAVAILABLE', async () => {
+      const { fetchFn, gateway } = setup();
+      fetchFn.mockResolvedValue(jsonResponse(200, { data: { id: 1 } }));
+
+      await expect(gateway.getAcceptanceTokens()).resolves.toEqual(
+        err(paymentGatewayError('UNAVAILABLE', 'The payment gateway is not available')),
+      );
+    });
+  });
+
   describe('getPayment', () => {
     it('reads the payment status with the private key', async () => {
       const { fetchFn, gateway } = setup();

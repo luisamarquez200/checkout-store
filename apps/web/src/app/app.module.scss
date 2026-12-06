@@ -1,0 +1,41 @@
+@use '@/shared/styles/breakpoints' as bp;
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.header {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+}
+
+.brand {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding: var(--space-4);
+}
+
+@include bp.from-tablet {
+  .bar,
+  .main {
+    max-width: calc(var(--content-max-width) * 2);
+  }
+}

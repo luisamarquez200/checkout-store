@@ -10,6 +10,7 @@ import { CustomersModule } from '@modules/customers/customers.module';
 import { PRODUCT_REPOSITORY, type ProductRepositoryPort } from '@modules/products';
 import { ProductsModule } from '@modules/products/products.module';
 import { CreateTransactionUseCase } from '@modules/transactions/application/create-transaction.use-case';
+import { GetAcceptanceTokensUseCase } from '@modules/transactions/application/get-acceptance-tokens.use-case';
 import { FinalizeTransactionUseCase } from '@modules/transactions/application/finalize-transaction.use-case';
 import { GetTransactionStatusUseCase } from '@modules/transactions/application/get-transaction-status.use-case';
 import { ProcessPaymentEventUseCase } from '@modules/transactions/application/process-payment-event.use-case';
@@ -17,6 +18,7 @@ import type { OrderFulfillmentPort } from '@modules/transactions/domain/order-fu
 import type { PaymentGatewayPort } from '@modules/transactions/domain/payment-gateway.port';
 import type { ReferenceGenerator } from '@modules/transactions/domain/reference-generator.port';
 import type { TransactionRepositoryPort } from '@modules/transactions/domain/transaction-repository.port';
+import { PaymentsController } from '@modules/transactions/infrastructure/http/payments.controller';
 import { PaymentWebhooksController } from '@modules/transactions/infrastructure/http/payment-webhooks.controller';
 import { TransactionsController } from '@modules/transactions/infrastructure/http/transactions.controller';
 import { HttpPaymentGatewayAdapter } from '@modules/transactions/infrastructure/payment-gateway/http-payment-gateway.adapter';
@@ -34,7 +36,7 @@ import {
 
 @Module({
   imports: [ProductsModule, CustomersModule],
-  controllers: [TransactionsController, PaymentWebhooksController],
+  controllers: [TransactionsController, PaymentsController, PaymentWebhooksController],
   providers: [
     {
       provide: TRANSACTION_REPOSITORY,
@@ -118,6 +120,12 @@ import {
         finalizeTransaction: FinalizeTransactionUseCase,
       ) => new GetTransactionStatusUseCase(transactions, paymentGateway, finalizeTransaction),
       inject: [TRANSACTION_REPOSITORY, PAYMENT_GATEWAY, FinalizeTransactionUseCase],
+    },
+    {
+      provide: GetAcceptanceTokensUseCase,
+      useFactory: (paymentGateway: PaymentGatewayPort) =>
+        new GetAcceptanceTokensUseCase(paymentGateway),
+      inject: [PAYMENT_GATEWAY],
     },
     {
       provide: ProcessPaymentEventUseCase,

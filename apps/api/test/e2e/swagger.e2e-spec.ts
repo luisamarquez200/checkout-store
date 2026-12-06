@@ -34,6 +34,7 @@ describe('Swagger (e2e)', () => {
         '/api/v1/transactions/{id}',
         '/api/v1/customers/{id}',
         '/api/v1/deliveries/{id}',
+        '/api/v1/payments/acceptance-tokens',
         '/api/v1/webhooks/payments',
       ]),
     );

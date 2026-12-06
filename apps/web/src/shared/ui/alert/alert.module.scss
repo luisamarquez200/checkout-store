@@ -1,0 +1,15 @@
+.alert {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-md);
+}
+
+.info {
+  color: var(--color-text);
+  background-color: var(--color-surface-muted);
+}
+
+.danger {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
