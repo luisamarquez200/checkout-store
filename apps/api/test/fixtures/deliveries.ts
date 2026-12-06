@@ -1,5 +1,5 @@
-import type { Delivery, DeliveryAddress } from '../../src/modules/deliveries/domain/delivery';
-import type { DeliveryRepositoryPort } from '../../src/modules/deliveries/domain/delivery-repository.port';
+import type { Delivery, DeliveryAddress } from '@/modules/deliveries/domain/delivery';
+import type { DeliveryRepositoryPort } from '@/modules/deliveries/domain/delivery-repository.port';
 
 export const buildDeliveryAddress = (
   overrides: Partial<DeliveryAddress> = {},

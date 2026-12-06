@@ -13,8 +13,8 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import type { CreateTransactionCommand } from '../../application/create-transaction.use-case';
-import type { CardBrand } from '../../domain/transaction';
+import type { CreateTransactionCommand } from '@/modules/transactions/application/create-transaction.use-case';
+import type { CardBrand } from '@/modules/transactions/domain/transaction';
 
 export class CustomerDto {
   @ApiProperty({ example: 'Ana Gómez' })

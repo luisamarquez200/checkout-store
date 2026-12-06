@@ -2,9 +2,9 @@ import {
   buildTransaction,
   mockPaymentGateway,
   mockTransactionRepository,
-} from '../../../../test/fixtures/transactions';
-import { infrastructureError, notFound, paymentGatewayError } from '../../../shared/domain-error';
-import { err, ok } from '../../../shared/result';
+} from '@test/fixtures/transactions';
+import { infrastructureError, notFound, paymentGatewayError } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
 import { GetTransactionStatusUseCase } from './get-transaction-status.use-case';
 
 describe('GetTransactionStatusUseCase', () => {

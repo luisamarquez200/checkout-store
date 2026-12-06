@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { createTestApp } from '../support/test-app';
+import { createTestApp } from '@test/support/test-app';
 
 describe('security headers and CORS (e2e)', () => {
   let app: INestApplication;

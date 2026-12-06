@@ -1,6 +1,6 @@
-import type { InfrastructureError, OutOfStockError } from '../../../shared/domain-error';
-import type { Result } from '../../../shared/result';
-import type { Delivery } from '../../deliveries/domain/delivery';
+import type { InfrastructureError, OutOfStockError } from '@/shared/domain-error';
+import type { Result } from '@/shared/result';
+import type { Delivery } from '@/modules/deliveries/domain/delivery';
 import type { Transaction } from './transaction';
 
 export interface Fulfillment {

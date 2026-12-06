@@ -1,22 +1,17 @@
 import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { Module } from '@nestjs/common';
-import { APP_CONFIG, type AppConfig } from '../../config/app-config';
-import type { TableNames } from '../../shared/infrastructure/dynamodb/tables';
-import { createReferenceGenerator } from '../../shared/infrastructure/random-ids';
-import {
-  CLOCK,
-  DYNAMODB_CLIENT,
-  ID_GENERATOR,
-  TABLE_NAMES,
-} from '../../shared/infrastructure/tokens';
-import type { Clock } from '../../shared/ports/clock.port';
-import type { IdGenerator } from '../../shared/ports/id-generator.port';
-import { CUSTOMER_REPOSITORY } from '../customers/customers.tokens';
-import { CustomersModule } from '../customers/customers.module';
-import type { CustomerRepositoryPort } from '../customers/domain/customer-repository.port';
-import type { ProductRepositoryPort } from '../products/domain/product-repository.port';
-import { ProductsModule } from '../products/products.module';
-import { PRODUCT_REPOSITORY } from '../products/products.tokens';
+import { APP_CONFIG, type AppConfig } from '@/config/app-config';
+import type { TableNames } from '@/shared/infrastructure/dynamodb/tables';
+import { createReferenceGenerator } from '@/shared/infrastructure/random-ids';
+import { CLOCK, DYNAMODB_CLIENT, ID_GENERATOR, TABLE_NAMES } from '@/shared/infrastructure/tokens';
+import type { Clock } from '@/shared/ports/clock.port';
+import type { IdGenerator } from '@/shared/ports/id-generator.port';
+import { CUSTOMER_REPOSITORY } from '@/modules/customers/customers.tokens';
+import { CustomersModule } from '@/modules/customers/customers.module';
+import type { CustomerRepositoryPort } from '@/modules/customers/domain/customer-repository.port';
+import type { ProductRepositoryPort } from '@/modules/products/domain/product-repository.port';
+import { ProductsModule } from '@/modules/products/products.module';
+import { PRODUCT_REPOSITORY } from '@/modules/products/products.tokens';
 import { CreateTransactionUseCase } from './application/create-transaction.use-case';
 import { FinalizeTransactionUseCase } from './application/finalize-transaction.use-case';
 import { GetTransactionStatusUseCase } from './application/get-transaction-status.use-case';

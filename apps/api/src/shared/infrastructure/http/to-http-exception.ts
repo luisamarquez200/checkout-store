@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
-import type { DomainError } from '../../domain-error';
-import type { Result } from '../../result';
+import type { DomainError } from '@/shared/domain-error';
+import type { Result } from '@/shared/result';
 
 const STATUS_BY_ERROR: Record<DomainError['type'], HttpStatus> = {
   INVALID_INPUT: HttpStatus.BAD_REQUEST,

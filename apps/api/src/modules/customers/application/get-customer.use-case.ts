@@ -1,11 +1,7 @@
-import {
-  type InfrastructureError,
-  type NotFoundError,
-  notFound,
-} from '../../../shared/domain-error';
-import { err, ok, type Result } from '../../../shared/result';
-import type { Customer } from '../domain/customer';
-import type { CustomerRepositoryPort } from '../domain/customer-repository.port';
+import { type InfrastructureError, type NotFoundError, notFound } from '@/shared/domain-error';
+import { err, ok, type Result } from '@/shared/result';
+import type { Customer } from '@/modules/customers/domain/customer';
+import type { CustomerRepositoryPort } from '@/modules/customers/domain/customer-repository.port';
 
 export class GetCustomerUseCase {
   constructor(private readonly customers: CustomerRepositoryPort) {}

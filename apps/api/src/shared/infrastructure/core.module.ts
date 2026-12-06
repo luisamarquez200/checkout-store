@@ -1,5 +1,5 @@
 import { type DynamicModule, Global, Module } from '@nestjs/common';
-import { APP_CONFIG, type AppConfig } from '../../config/app-config';
+import { APP_CONFIG, type AppConfig } from '@/config/app-config';
 import { createDynamoDocumentClient } from './dynamodb/dynamodb.client';
 import { buildTableNames } from './dynamodb/tables';
 import { systemClock, uuidGenerator } from './random-ids';

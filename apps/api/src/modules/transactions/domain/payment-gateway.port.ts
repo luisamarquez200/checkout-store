@@ -1,5 +1,5 @@
-import type { PaymentGatewayError } from '../../../shared/domain-error';
-import type { Result } from '../../../shared/result';
+import type { PaymentGatewayError } from '@/shared/domain-error';
+import type { Result } from '@/shared/result';
 import type { TransactionStatus } from './transaction';
 
 export interface PaymentRequest {

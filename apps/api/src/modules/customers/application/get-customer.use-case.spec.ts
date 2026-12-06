@@ -1,6 +1,6 @@
-import { buildCustomer, mockCustomerRepository } from '../../../../test/fixtures/customers';
-import { infrastructureError, notFound } from '../../../shared/domain-error';
-import { err, ok } from '../../../shared/result';
+import { buildCustomer, mockCustomerRepository } from '@test/fixtures/customers';
+import { infrastructureError, notFound } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
 import { GetCustomerUseCase } from './get-customer.use-case';
 
 describe('GetCustomerUseCase', () => {

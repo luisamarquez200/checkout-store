@@ -1,27 +1,23 @@
-import {
-  buildCustomer,
-  buildCustomerData,
-  mockCustomerRepository,
-} from '../../../../test/fixtures/customers';
-import { buildDeliveryAddress } from '../../../../test/fixtures/deliveries';
-import { buildProduct, mockProductRepository } from '../../../../test/fixtures/products';
-import { NOW, fixedClock, sequentialIds } from '../../../../test/fixtures/shared';
+import { buildCustomer, buildCustomerData, mockCustomerRepository } from '@test/fixtures/customers';
+import { buildDeliveryAddress } from '@test/fixtures/deliveries';
+import { buildProduct, mockProductRepository } from '@test/fixtures/products';
+import { NOW, fixedClock, sequentialIds } from '@test/fixtures/shared';
 import {
   FEES,
   buildPaymentDetails,
   buildTransaction,
   mockPaymentGateway,
   mockTransactionRepository,
-} from '../../../../test/fixtures/transactions';
+} from '@test/fixtures/transactions';
 import {
   infrastructureError,
   invalidInput,
   notFound,
   outOfStock,
   paymentGatewayError,
-} from '../../../shared/domain-error';
-import { err, ok } from '../../../shared/result';
-import type { Transaction } from '../domain/transaction';
+} from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
+import type { Transaction } from '@/modules/transactions/domain/transaction';
 import {
   type CreateTransactionCommand,
   CreateTransactionUseCase,

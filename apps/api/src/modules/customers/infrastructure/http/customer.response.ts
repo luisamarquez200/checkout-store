@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { Customer } from '../../domain/customer';
+import type { Customer } from '@/modules/customers/domain/customer';
 
 export class CustomerResponse implements Customer {
   @ApiProperty({ format: 'uuid' }) id!: string;

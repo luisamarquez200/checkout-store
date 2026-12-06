@@ -1,5 +1,5 @@
-import type { Product } from '../../src/modules/products/domain/product';
-import type { ProductRepositoryPort } from '../../src/modules/products/domain/product-repository.port';
+import type { Product } from '@/modules/products/domain/product';
+import type { ProductRepositoryPort } from '@/modules/products/domain/product-repository.port';
 
 export const buildProduct = (overrides: Partial<Product> = {}): Product => ({
   id: 'product-1',

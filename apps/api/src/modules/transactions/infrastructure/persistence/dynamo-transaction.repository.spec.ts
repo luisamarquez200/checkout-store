@@ -1,9 +1,9 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { GetCommand, PutCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
-import { setupDynamoMock } from '../../../../../test/fixtures/dynamodb';
-import { buildTransaction } from '../../../../../test/fixtures/transactions';
-import { infrastructureError, notFound } from '../../../../shared/domain-error';
-import { err, ok } from '../../../../shared/result';
+import { setupDynamoMock } from '@test/fixtures/dynamodb';
+import { buildTransaction } from '@test/fixtures/transactions';
+import { infrastructureError, notFound } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
 import { DynamoTransactionRepository } from './dynamo-transaction.repository';
 
 const conditionalFailure = () =>

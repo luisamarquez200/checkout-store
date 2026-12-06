@@ -1,9 +1,6 @@
-import {
-  buildTransaction,
-  mockTransactionRepository,
-} from '../../../../test/fixtures/transactions';
-import { infrastructureError, invalidState, notFound } from '../../../shared/domain-error';
-import { err, ok } from '../../../shared/result';
+import { buildTransaction, mockTransactionRepository } from '@test/fixtures/transactions';
+import { infrastructureError, invalidState, notFound } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
 import { type PaymentEvent, ProcessPaymentEventUseCase } from './process-payment-event.use-case';
 
 describe('ProcessPaymentEventUseCase', () => {

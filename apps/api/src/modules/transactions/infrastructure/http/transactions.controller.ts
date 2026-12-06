@@ -9,10 +9,10 @@ import {
   ApiTooManyRequestsResponse,
 } from '@nestjs/swagger';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
-import { unwrapOrThrow } from '../../../../shared/infrastructure/http/to-http-exception';
-import { CreateTransactionUseCase } from '../../application/create-transaction.use-case';
-import { GetTransactionStatusUseCase } from '../../application/get-transaction-status.use-case';
-import type { Transaction } from '../../domain/transaction';
+import { unwrapOrThrow } from '@/shared/infrastructure/http/to-http-exception';
+import { CreateTransactionUseCase } from '@/modules/transactions/application/create-transaction.use-case';
+import { GetTransactionStatusUseCase } from '@/modules/transactions/application/get-transaction-status.use-case';
+import type { Transaction } from '@/modules/transactions/domain/transaction';
 import { CreateTransactionDto } from './create-transaction.dto';
 import { TransactionResponse } from './transaction.response';
 

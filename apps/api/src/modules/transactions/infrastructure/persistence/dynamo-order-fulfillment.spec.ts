@@ -1,10 +1,10 @@
 import { TransactionCanceledException } from '@aws-sdk/client-dynamodb';
 import { TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
-import { buildDelivery } from '../../../../../test/fixtures/deliveries';
-import { setupDynamoMock } from '../../../../../test/fixtures/dynamodb';
-import { buildTransaction } from '../../../../../test/fixtures/transactions';
-import { infrastructureError, outOfStock } from '../../../../shared/domain-error';
-import { err, ok } from '../../../../shared/result';
+import { buildDelivery } from '@test/fixtures/deliveries';
+import { setupDynamoMock } from '@test/fixtures/dynamodb';
+import { buildTransaction } from '@test/fixtures/transactions';
+import { infrastructureError, outOfStock } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
 import { DynamoOrderFulfillment } from './dynamo-order-fulfillment';
 
 const cancelled = (codes: string[]) =>

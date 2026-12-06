@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { type InvalidInputError, invalidInput } from '../../../../shared/domain-error';
-import { err, ok, type Result } from '../../../../shared/result';
-import type { PaymentEvent } from '../../application/process-payment-event.use-case';
+import { type InvalidInputError, invalidInput } from '@/shared/domain-error';
+import { err, ok, type Result } from '@/shared/result';
+import type { PaymentEvent } from '@/modules/transactions/application/process-payment-event.use-case';
 import { toStatusMessage, toTransactionStatus } from './gateway-status';
 
 export type VerifiedEvent = { kind: 'transaction'; event: PaymentEvent } | { kind: 'ignored' };

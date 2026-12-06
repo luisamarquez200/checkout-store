@@ -1,4 +1,4 @@
-import type { Product } from '../src/modules/products/domain/product';
+import type { Product } from '@/modules/products/domain/product';
 
 /** Images are served by the web app from `public/images/products`. */
 export const SEED_PRODUCTS: Product[] = [

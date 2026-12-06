@@ -1,8 +1,8 @@
 import { GetCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
-import { setupDynamoMock } from '../../../../../test/fixtures/dynamodb';
-import { buildProduct } from '../../../../../test/fixtures/products';
-import { err, ok } from '../../../../shared/result';
-import { infrastructureError } from '../../../../shared/domain-error';
+import { setupDynamoMock } from '@test/fixtures/dynamodb';
+import { buildProduct } from '@test/fixtures/products';
+import { err, ok } from '@/shared/result';
+import { infrastructureError } from '@/shared/domain-error';
 import { DynamoProductRepository } from './dynamo-product.repository';
 
 describe('DynamoProductRepository', () => {

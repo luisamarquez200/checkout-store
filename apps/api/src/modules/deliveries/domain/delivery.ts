@@ -1,6 +1,6 @@
-import { type InvalidInputError, invalidInput } from '../../../shared/domain-error';
-import { combine, err, ok, type Result } from '../../../shared/result';
-import { type FieldValidation, validatePattern, validateText } from '../../../shared/validation';
+import { type InvalidInputError, invalidInput } from '@/shared/domain-error';
+import { combine, err, ok, type Result } from '@/shared/result';
+import { type FieldValidation, validatePattern, validateText } from '@/shared/validation';
 
 export interface DeliveryAddress {
   addressLine: string;

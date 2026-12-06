@@ -1,8 +1,8 @@
 import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
 import { ApiNotFoundResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { unwrapOrThrow } from '../../../../shared/infrastructure/http/to-http-exception';
-import { GetCustomerUseCase } from '../../application/get-customer.use-case';
-import type { Customer } from '../../domain/customer';
+import { unwrapOrThrow } from '@/shared/infrastructure/http/to-http-exception';
+import { GetCustomerUseCase } from '@/modules/customers/application/get-customer.use-case';
+import type { Customer } from '@/modules/customers/domain/customer';
 import { CustomerResponse } from './customer.response';
 
 @ApiTags('customers')

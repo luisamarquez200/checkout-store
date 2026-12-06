@@ -1,6 +1,6 @@
-import { buildDeliveryAddress } from '../../../../test/fixtures/deliveries';
-import { invalidInput } from '../../../shared/domain-error';
-import { err, ok } from '../../../shared/result';
+import { buildDeliveryAddress } from '@test/fixtures/deliveries';
+import { invalidInput } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
 import { createDelivery, validateDeliveryAddress } from './delivery';
 
 describe('delivery', () => {

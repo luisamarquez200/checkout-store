@@ -1,4 +1,4 @@
-import { buildTransaction } from '../../../../test/fixtures/transactions';
+import { buildTransaction } from '@test/fixtures/transactions';
 import { createPendingTransaction, isFinalStatus, markFulfilled } from './transaction';
 
 const NOW = new Date('2026-02-03T04:05:06.000Z');

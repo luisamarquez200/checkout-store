@@ -1,7 +1,7 @@
 import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { Module } from '@nestjs/common';
-import type { TableNames } from '../../shared/infrastructure/dynamodb/tables';
-import { DYNAMODB_CLIENT, TABLE_NAMES } from '../../shared/infrastructure/tokens';
+import type { TableNames } from '@/shared/infrastructure/dynamodb/tables';
+import { DYNAMODB_CLIENT, TABLE_NAMES } from '@/shared/infrastructure/tokens';
 import { GetCustomerUseCase } from './application/get-customer.use-case';
 import { CUSTOMER_REPOSITORY } from './customers.tokens';
 import type { CustomerRepositoryPort } from './domain/customer-repository.port';

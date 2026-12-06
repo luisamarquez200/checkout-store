@@ -1,6 +1,6 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
-import type { DynamoConfig } from '../../../config/app-config';
+import type { DynamoConfig } from '@/config/app-config';
 
 /** Local DynamoDB accepts any credentials; in AWS the Lambda role provides them. */
 const LOCAL_CREDENTIALS = { accessKeyId: 'local', secretAccessKey: 'local' };

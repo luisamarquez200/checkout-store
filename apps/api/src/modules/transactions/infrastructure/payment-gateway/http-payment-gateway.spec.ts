@@ -1,6 +1,6 @@
-import { paymentGatewayError } from '../../../../shared/domain-error';
-import { err, ok } from '../../../../shared/result';
-import type { PaymentRequest } from '../../domain/payment-gateway.port';
+import { paymentGatewayError } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
+import type { PaymentRequest } from '@/modules/transactions/domain/payment-gateway.port';
 import { HttpPaymentGateway } from './http-payment-gateway';
 import { buildIntegritySignature } from './integrity-signature';
 

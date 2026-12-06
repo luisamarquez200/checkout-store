@@ -1,9 +1,9 @@
 import { Body, Controller, HttpCode, HttpStatus, Inject, Logger, Post } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { toHttpException } from '../../../../shared/infrastructure/http/to-http-exception';
-import { ProcessPaymentEventUseCase } from '../../application/process-payment-event.use-case';
-import { PAYMENT_EVENT_VERIFIER } from '../../transactions.tokens';
-import type { PaymentEventVerifier } from '../payment-gateway/payment-event-verifier';
+import { toHttpException } from '@/shared/infrastructure/http/to-http-exception';
+import { ProcessPaymentEventUseCase } from '@/modules/transactions/application/process-payment-event.use-case';
+import { PAYMENT_EVENT_VERIFIER } from '@/modules/transactions/transactions.tokens';
+import type { PaymentEventVerifier } from '@/modules/transactions/infrastructure/payment-gateway/payment-event-verifier';
 
 interface Acknowledgement {
   received: true;

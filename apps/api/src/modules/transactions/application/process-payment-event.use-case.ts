@@ -4,10 +4,14 @@ import {
   type NotFoundError,
   invalidState,
   notFound,
-} from '../../../shared/domain-error';
-import { err, ok, type Result } from '../../../shared/result';
-import { isFinalStatus, type Transaction, type TransactionStatus } from '../domain/transaction';
-import type { TransactionRepositoryPort } from '../domain/transaction-repository.port';
+} from '@/shared/domain-error';
+import { err, ok, type Result } from '@/shared/result';
+import {
+  isFinalStatus,
+  type Transaction,
+  type TransactionStatus,
+} from '@/modules/transactions/domain/transaction';
+import type { TransactionRepositoryPort } from '@/modules/transactions/domain/transaction-repository.port';
 import type { FinalizeTransactionUseCase } from './finalize-transaction.use-case';
 
 /** A payment event whose signature was already verified by the infrastructure layer. */

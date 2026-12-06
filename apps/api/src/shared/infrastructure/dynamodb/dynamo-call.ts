@@ -1,7 +1,7 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { Logger } from '@nestjs/common';
-import { type InfrastructureError, infrastructureError } from '../../domain-error';
-import { err, type Result } from '../../result';
+import { type InfrastructureError, infrastructureError } from '@/shared/domain-error';
+import { err, type Result } from '@/shared/result';
 
 const logger = new Logger('DynamoDB');
 

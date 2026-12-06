@@ -1,6 +1,6 @@
-import { buildPaymentDetails } from '../../../../test/fixtures/transactions';
-import { invalidInput } from '../../../shared/domain-error';
-import { err, ok } from '../../../shared/result';
+import { buildPaymentDetails } from '@test/fixtures/transactions';
+import { invalidInput } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
 import { type PaymentDetails, validatePaymentDetails } from './payment-details';
 
 describe('validatePaymentDetails', () => {

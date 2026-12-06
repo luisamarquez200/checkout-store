@@ -1,6 +1,6 @@
-import { FEES } from '../../../../test/fixtures/transactions';
-import { invalidInput } from '../../../shared/domain-error';
-import { err, ok } from '../../../shared/result';
+import { FEES } from '@test/fixtures/transactions';
+import { invalidInput } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
 import { calculateAmounts } from './amounts';
 
 describe('calculateAmounts', () => {

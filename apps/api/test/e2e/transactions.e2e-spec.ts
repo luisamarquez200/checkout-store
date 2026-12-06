@@ -1,26 +1,26 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { CUSTOMER_REPOSITORY } from '../../src/modules/customers/customers.tokens';
-import { PRODUCT_REPOSITORY } from '../../src/modules/products/products.tokens';
+import { CUSTOMER_REPOSITORY } from '@/modules/customers/customers.tokens';
+import { PRODUCT_REPOSITORY } from '@/modules/products/products.tokens';
 import {
   ORDER_FULFILLMENT,
   PAYMENT_GATEWAY,
   TRANSACTION_REPOSITORY,
-} from '../../src/modules/transactions/transactions.tokens';
-import { infrastructureError, paymentGatewayError } from '../../src/shared/domain-error';
-import { err, ok } from '../../src/shared/result';
-import { buildCustomer, buildCustomerData, mockCustomerRepository } from '../fixtures/customers';
-import { buildDeliveryAddress } from '../fixtures/deliveries';
-import { buildSignedEvent } from '../fixtures/payment-events';
-import { buildProduct, mockProductRepository } from '../fixtures/products';
+} from '@/modules/transactions/transactions.tokens';
+import { infrastructureError, paymentGatewayError } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
+import { buildCustomer, buildCustomerData, mockCustomerRepository } from '@test/fixtures/customers';
+import { buildDeliveryAddress } from '@test/fixtures/deliveries';
+import { buildSignedEvent } from '@test/fixtures/payment-events';
+import { buildProduct, mockProductRepository } from '@test/fixtures/products';
 import {
   buildPaymentDetails,
   buildTransaction,
   mockOrderFulfillment,
   mockPaymentGateway,
   mockTransactionRepository,
-} from '../fixtures/transactions';
-import { TEST_CONFIG, createTestApp } from '../support/test-app';
+} from '@test/fixtures/transactions';
+import { TEST_CONFIG, createTestApp } from '@test/support/test-app';
 
 const PRODUCT_ID = '6f1c2a0e-8a4b-4f61-9a3e-1d2b3c4d5e01';
 const TRANSACTION_ID = '0b9a7c6d-1e2f-4a3b-8c4d-5e6f7a8b9c0d';

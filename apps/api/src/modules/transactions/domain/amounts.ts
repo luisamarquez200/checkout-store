@@ -1,5 +1,5 @@
-import { type InvalidInputError, invalidInput } from '../../../shared/domain-error';
-import { err, ok, type Result } from '../../../shared/result';
+import { type InvalidInputError, invalidInput } from '@/shared/domain-error';
+import { err, ok, type Result } from '@/shared/result';
 
 export interface Fees {
   baseFeeInCents: number;

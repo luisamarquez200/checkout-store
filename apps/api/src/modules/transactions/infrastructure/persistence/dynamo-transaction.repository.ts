@@ -5,24 +5,20 @@ import {
   QueryCommand,
   UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
-import {
-  type InfrastructureError,
-  type NotFoundError,
-  notFound,
-} from '../../../../shared/domain-error';
+import { type InfrastructureError, type NotFoundError, notFound } from '@/shared/domain-error';
 import {
   dynamoCall,
   isConditionalCheckFailure,
   toInfrastructureError,
-} from '../../../../shared/infrastructure/dynamodb/dynamo-call';
-import { TRANSACTIONS_BY_REFERENCE_INDEX } from '../../../../shared/infrastructure/dynamodb/tables';
-import { err, ok, type Result } from '../../../../shared/result';
-import type { Transaction } from '../../domain/transaction';
+} from '@/shared/infrastructure/dynamodb/dynamo-call';
+import { TRANSACTIONS_BY_REFERENCE_INDEX } from '@/shared/infrastructure/dynamodb/tables';
+import { err, ok, type Result } from '@/shared/result';
+import type { Transaction } from '@/modules/transactions/domain/transaction';
 import type {
   FinalStatusChange,
   FinalizeOutcome,
   TransactionRepositoryPort,
-} from '../../domain/transaction-repository.port';
+} from '@/modules/transactions/domain/transaction-repository.port';
 
 type ConditionalUpdate = Omit<
   ConstructorParameters<typeof UpdateCommand>[0],

@@ -1,8 +1,8 @@
 import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
 import { ApiNotFoundResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { unwrapOrThrow } from '../../../../shared/infrastructure/http/to-http-exception';
-import { GetDeliveryUseCase } from '../../application/get-delivery.use-case';
-import type { Delivery } from '../../domain/delivery';
+import { unwrapOrThrow } from '@/shared/infrastructure/http/to-http-exception';
+import { GetDeliveryUseCase } from '@/modules/deliveries/application/get-delivery.use-case';
+import type { Delivery } from '@/modules/deliveries/domain/delivery';
 import { DeliveryResponse } from './delivery.response';
 
 @ApiTags('deliveries')

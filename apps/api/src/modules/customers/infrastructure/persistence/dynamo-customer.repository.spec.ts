@@ -1,8 +1,8 @@
 import { GetCommand, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
-import { buildCustomer } from '../../../../../test/fixtures/customers';
-import { setupDynamoMock } from '../../../../../test/fixtures/dynamodb';
-import { infrastructureError } from '../../../../shared/domain-error';
-import { err, ok } from '../../../../shared/result';
+import { buildCustomer } from '@test/fixtures/customers';
+import { setupDynamoMock } from '@test/fixtures/dynamodb';
+import { infrastructureError } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
 import { DynamoCustomerRepository } from './dynamo-customer.repository';
 
 describe('DynamoCustomerRepository', () => {

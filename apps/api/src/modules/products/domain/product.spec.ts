@@ -1,4 +1,4 @@
-import { buildProduct } from '../../../../test/fixtures/products';
+import { buildProduct } from '@test/fixtures/products';
 import { hasStockFor } from './product';
 
 describe('hasStockFor', () => {

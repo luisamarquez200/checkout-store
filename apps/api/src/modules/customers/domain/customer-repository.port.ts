@@ -1,5 +1,5 @@
-import type { InfrastructureError } from '../../../shared/domain-error';
-import type { Result } from '../../../shared/result';
+import type { InfrastructureError } from '@/shared/domain-error';
+import type { Result } from '@/shared/result';
 import type { Customer } from './customer';
 
 export interface CustomerRepositoryPort {

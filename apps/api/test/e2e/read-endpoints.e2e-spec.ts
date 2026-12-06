@@ -1,14 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { CUSTOMER_REPOSITORY } from '../../src/modules/customers/customers.tokens';
-import { DELIVERY_REPOSITORY } from '../../src/modules/deliveries/deliveries.tokens';
-import { PRODUCT_REPOSITORY } from '../../src/modules/products/products.tokens';
-import { infrastructureError } from '../../src/shared/domain-error';
-import { err, ok } from '../../src/shared/result';
-import { buildCustomer, mockCustomerRepository } from '../fixtures/customers';
-import { buildDelivery, mockDeliveryRepository } from '../fixtures/deliveries';
-import { buildProduct, mockProductRepository } from '../fixtures/products';
-import { createTestApp } from '../support/test-app';
+import { CUSTOMER_REPOSITORY } from '@/modules/customers/customers.tokens';
+import { DELIVERY_REPOSITORY } from '@/modules/deliveries/deliveries.tokens';
+import { PRODUCT_REPOSITORY } from '@/modules/products/products.tokens';
+import { infrastructureError } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
+import { buildCustomer, mockCustomerRepository } from '@test/fixtures/customers';
+import { buildDelivery, mockDeliveryRepository } from '@test/fixtures/deliveries';
+import { buildProduct, mockProductRepository } from '@test/fixtures/products';
+import { createTestApp } from '@test/support/test-app';
 
 const ID = '6f1c2a0e-8a4b-4f61-9a3e-1d2b3c4d5e01';
 

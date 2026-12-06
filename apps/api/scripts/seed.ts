@@ -1,6 +1,6 @@
 import { BatchWriteCommand } from '@aws-sdk/lib-dynamodb';
-import { createDynamoDocumentClient } from '../src/shared/infrastructure/dynamodb/dynamodb.client';
-import { buildTableNames } from '../src/shared/infrastructure/dynamodb/tables';
+import { createDynamoDocumentClient } from '@/shared/infrastructure/dynamodb/dynamodb.client';
+import { buildTableNames } from '@/shared/infrastructure/dynamodb/tables';
 import { readDynamoEnv } from './script-env';
 import { SEED_PRODUCTS } from './seed-products';
 

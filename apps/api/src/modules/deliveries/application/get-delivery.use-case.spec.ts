@@ -1,6 +1,6 @@
-import { buildDelivery, mockDeliveryRepository } from '../../../../test/fixtures/deliveries';
-import { infrastructureError, notFound } from '../../../shared/domain-error';
-import { err, ok } from '../../../shared/result';
+import { buildDelivery, mockDeliveryRepository } from '@test/fixtures/deliveries';
+import { infrastructureError, notFound } from '@/shared/domain-error';
+import { err, ok } from '@/shared/result';
 import { GetDeliveryUseCase } from './get-delivery.use-case';
 
 describe('GetDeliveryUseCase', () => {

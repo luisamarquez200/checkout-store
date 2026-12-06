@@ -1,6 +1,6 @@
 import type { DynamicModule } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
-import type { LogLevel } from '../../../config/app-config';
+import type { LogLevel } from '@/config/app-config';
 
 /** Headers and bodies may carry tokens or personal data: they never reach the logs. */
 export const REDACTED_PATHS = [
