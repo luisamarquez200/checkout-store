@@ -19,7 +19,19 @@ export interface PaymentSnapshot {
   statusMessage?: string;
 }
 
+/** A presigned contract the customer must accept before paying. */
+export interface AcceptanceContract {
+  token: string;
+  permalink: string;
+}
+
+export interface AcceptanceTokens {
+  endUserPolicy: AcceptanceContract;
+  personalDataAuthorization: AcceptanceContract;
+}
+
 export interface PaymentGatewayPort {
+  getAcceptanceTokens(): Promise<Result<AcceptanceTokens, PaymentGatewayError>>;
   createPayment(request: PaymentRequest): Promise<Result<PaymentSnapshot, PaymentGatewayError>>;
   getPayment(externalId: string): Promise<Result<PaymentSnapshot, PaymentGatewayError>>;
 }

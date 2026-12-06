@@ -97,6 +97,24 @@
       ]
     },
     {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Get acceptance tokens",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/payments/acceptance-tokens",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "acceptance-tokens"]
+            },
+            "description": "Presigned contracts (end user policy and personal data authorization) the customer must accept before paying. The tokens go back in POST /transactions."
+          }
+        }
+      ]
+    },
+    {
       "name": "Transactions",
       "item": [
         {

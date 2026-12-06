@@ -159,16 +159,17 @@ Cuatro tablas DynamoDB en modo on-demand, con clave de partición `id` (UUID) y 
 
 Prefijo `/api/v1`. Documentación interactiva en **`/api/docs`** (Swagger) y colección Postman en [`docs/checkout-store.postman_collection.json`](docs/checkout-store.postman_collection.json).
 
-| Método | Ruta                 | Descripción                                                                                  |
-| ------ | -------------------- | -------------------------------------------------------------------------------------------- |
-| GET    | `/health`            | Estado de la API                                                                             |
-| GET    | `/products`          | Lista de productos con stock                                                                 |
-| GET    | `/products/:id`      | Detalle de producto                                                                          |
-| POST   | `/transactions`      | Crea el cliente (si no existe), la transacción `PENDING` y cobra en la pasarela (10 req/min) |
-| GET    | `/transactions/:id`  | Estado; si sigue `PENDING` consulta la pasarela y finaliza si cambió                         |
-| GET    | `/customers/:id`     | Datos del cliente                                                                            |
-| GET    | `/deliveries/:id`    | Estado de la entrega                                                                         |
-| POST   | `/webhooks/payments` | Eventos de la pasarela; valida el checksum antes de procesar                                 |
+| Método | Ruta                          | Descripción                                                                                  |
+| ------ | ----------------------------- | -------------------------------------------------------------------------------------------- |
+| GET    | `/health`                     | Estado de la API                                                                             |
+| GET    | `/products`                   | Lista de productos con stock                                                                 |
+| GET    | `/products/:id`               | Detalle de producto                                                                          |
+| GET    | `/payments/acceptance-tokens` | Contratos prefirmados que el cliente acepta antes de pagar                                   |
+| POST   | `/transactions`               | Crea el cliente (si no existe), la transacción `PENDING` y cobra en la pasarela (10 req/min) |
+| GET    | `/transactions/:id`           | Estado; si sigue `PENDING` consulta la pasarela y finaliza si cambió                         |
+| GET    | `/customers/:id`              | Datos del cliente                                                                            |
+| GET    | `/deliveries/:id`             | Estado de la entrega                                                                         |
+| POST   | `/webhooks/payments`          | Eventos de la pasarela; valida el checksum antes de procesar                                 |
 
 Todos los errores tienen la forma `{ statusCode, error, message }`. Los DTOs rechazan campos no declarados, así que enviar montos o datos de tarjeta al backend responde 400.
 

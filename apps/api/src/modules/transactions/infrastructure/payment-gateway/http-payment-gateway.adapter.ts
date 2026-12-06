@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import type { PaymentGatewayConfig } from '@config/app-config';
 import type {
+  AcceptanceTokens,
   PaymentGatewayPort,
   PaymentRequest,
   PaymentSnapshot,
@@ -11,12 +12,23 @@ import {
   paymentGatewayError,
 } from '@shared/domain-error';
 import { err, ok, type Result } from '@shared/result';
-import { toPaymentSnapshot } from './gateway-payload.mapper';
+import { toAcceptanceTokens, toPaymentSnapshot } from './gateway-payload.mapper';
 import { buildIntegritySignature } from './integrity-signature';
 
 type Fetch = typeof fetch;
 
 const PAYMENT_METHOD_CARD = 'CARD';
+const MERCHANT_PUBLIC_KEY_HEADER = 'x-merchant-public-key';
+
+type GatewayResult<T> = Promise<Result<T, PaymentGatewayError>>;
+
+interface GatewayCall<T> {
+  operation: string;
+  path: string;
+  init: RequestInit;
+  headers: Record<string, string>;
+  parse: (body: unknown) => T | null;
+}
 const TOO_MANY_REQUESTS = 429;
 const FIRST_SERVER_ERROR = 500;
 
@@ -50,9 +62,19 @@ export class HttpPaymentGatewayAdapter implements PaymentGatewayPort {
     private readonly fetchFn: Fetch = fetch,
   ) {}
 
-  createPayment(request: PaymentRequest): Promise<Result<PaymentSnapshot, PaymentGatewayError>> {
+  getAcceptanceTokens(): GatewayResult<AcceptanceTokens> {
+    return this.call({
+      operation: 'getAcceptanceTokens',
+      path: '/merchants/info',
+      init: { method: 'GET' },
+      headers: { [MERCHANT_PUBLIC_KEY_HEADER]: this.config.publicKey },
+      parse: toAcceptanceTokens,
+    });
+  }
+
+  createPayment(request: PaymentRequest): GatewayResult<PaymentSnapshot> {
     const { amountInCents, currency } = request.amount;
-    return this.call('createPayment', '/transactions', {
+    return this.callWithPrivateKey('createPayment', '/transactions', {
       method: 'POST',
       body: JSON.stringify({
         reference: request.reference,
@@ -76,25 +98,43 @@ export class HttpPaymentGatewayAdapter implements PaymentGatewayPort {
     });
   }
 
-  getPayment(externalId: string): Promise<Result<PaymentSnapshot, PaymentGatewayError>> {
-    return this.call('getPayment', `/transactions/${encodeURIComponent(externalId)}`, {
-      method: 'GET',
-    });
+  getPayment(externalId: string): GatewayResult<PaymentSnapshot> {
+    return this.callWithPrivateKey(
+      'getPayment',
+      `/transactions/${encodeURIComponent(externalId)}`,
+      { method: 'GET' },
+    );
   }
 
-  private async call(
+  private callWithPrivateKey(
     operation: string,
     path: string,
     init: RequestInit,
-  ): Promise<Result<PaymentSnapshot, PaymentGatewayError>> {
+  ): GatewayResult<PaymentSnapshot> {
+    return this.call({
+      operation,
+      path,
+      init,
+      headers: {
+        Authorization: `Bearer ${this.config.privateKey}`,
+        'Content-Type': 'application/json',
+      },
+      parse: toPaymentSnapshot,
+    });
+  }
+
+  private async call<T>({
+    operation,
+    path,
+    init,
+    headers,
+    parse,
+  }: GatewayCall<T>): GatewayResult<T> {
     let response: Response;
     try {
       response = await this.fetchFn(`${this.config.baseUrl}${path}`, {
         ...init,
-        headers: {
-          Authorization: `Bearer ${this.config.privateKey}`,
-          'Content-Type': 'application/json',
-        },
+        headers,
         signal: AbortSignal.timeout(this.config.timeoutMs),
       });
     } catch (error: unknown) {
@@ -106,9 +146,9 @@ export class HttpPaymentGatewayAdapter implements PaymentGatewayPort {
       return this.fail(operation, kindForStatus(response.status), `HTTP ${response.status}`);
     }
 
-    const snapshot = toPaymentSnapshot(await readJson(response));
-    if (!snapshot) return this.fail(operation, PaymentGatewayErrorKind.UNAVAILABLE, 'Bad body');
-    return ok(snapshot);
+    const payload = parse(await readJson(response));
+    if (!payload) return this.fail(operation, PaymentGatewayErrorKind.UNAVAILABLE, 'Bad body');
+    return ok(payload);
   }
 
   private fail(

@@ -1,4 +1,5 @@
 import type {
+  AcceptanceTokens,
   PaymentGatewayPort,
   PaymentRequest,
   PaymentSnapshot,
@@ -15,9 +16,18 @@ export const pendingPayment: PaymentSnapshot = {
   status: TransactionStatus.PENDING,
 };
 
+export const ACCEPTANCE_TOKENS: AcceptanceTokens = {
+  endUserPolicy: { token: 'policy-token', permalink: 'https://gateway.test/policy.pdf' },
+  personalDataAuthorization: {
+    token: 'personal-data-token',
+    permalink: 'https://gateway.test/personal-data.pdf',
+  },
+};
+
 /** Records every charge and answers with whatever the test configured. */
 export class FakePaymentGateway implements PaymentGatewayPort {
   readonly requests: PaymentRequest[] = [];
+  private acceptanceAnswer: Result<AcceptanceTokens, PaymentGatewayError> = ok(ACCEPTANCE_TOKENS);
   private createAnswer: GatewayAnswer = ok(pendingPayment);
   private getAnswer: GatewayAnswer = ok(pendingPayment);
 
@@ -38,7 +48,12 @@ export class FakePaymentGateway implements PaymentGatewayPort {
 
   failWith(kind: PaymentGatewayError['kind'], message = 'Gateway failure'): this {
     const answer = err(paymentGatewayError(kind, message));
+    this.acceptanceAnswer = answer;
     return this.answerCreateWith(answer).answerGetWith(answer);
+  }
+
+  getAcceptanceTokens(): Promise<Result<AcceptanceTokens, PaymentGatewayError>> {
+    return Promise.resolve(this.acceptanceAnswer);
   }
 
   createPayment(request: PaymentRequest): Promise<GatewayAnswer> {
