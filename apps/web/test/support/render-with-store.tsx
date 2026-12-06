@@ -5,6 +5,7 @@ import { type AppServices, type AppStore, createAppStore, type RootState } from 
 import { FakeCardTokenizer } from '@test/fakes/fake-card-tokenizer';
 import { FakeCheckoutApi } from '@test/fakes/fake-checkout-api';
 import { FakeProductsApi } from '@test/fakes/fake-products-api';
+import { FakeTransactionsApi } from '@test/fakes/fake-transactions-api';
 
 export interface RenderWithStoreOptions {
   services?: Partial<AppServices>;
@@ -15,6 +16,7 @@ export const fakeServices = (overrides: Partial<AppServices> = {}): AppServices 
   productsApi: new FakeProductsApi(),
   checkoutApi: new FakeCheckoutApi(),
   cardTokenizer: new FakeCardTokenizer(),
+  transactionsApi: new FakeTransactionsApi(),
   ...overrides,
 });
 

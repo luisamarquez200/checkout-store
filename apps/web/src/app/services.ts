@@ -1,5 +1,6 @@
 import { createCardTokenizer, createCheckoutApi } from '@/features/checkout';
 import { createProductsApi } from '@/features/products';
+import { createTransactionsApi } from '@/features/transaction';
 import type { AppEnv } from '@/shared/config/env';
 import { createHttpClient } from '@/shared/lib/http-client';
 import type { AppServices } from './store';
@@ -23,6 +24,7 @@ export const createServices = (env: AppEnv): AppServices => {
   return {
     productsApi: createProductsApi(api),
     checkoutApi: createCheckoutApi(api),
+    transactionsApi: createTransactionsApi(api),
     cardTokenizer: createCardTokenizer(gateway, env.paymentPublicKey),
   };
 };

@@ -1,6 +1,11 @@
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import type { PurchaseSelection } from '@/features/products';
-import { checkoutStarted, selectCheckoutStep } from '@/features/checkout/store/checkout.slice';
+import {
+  checkoutFinished,
+  checkoutStarted,
+  resultShown,
+  selectCheckoutStep,
+} from '@/features/checkout/store/checkout.slice';
 
 /** What the app shell needs to move between steps. */
 export function useCheckoutFlow() {
@@ -10,5 +15,7 @@ export function useCheckoutFlow() {
   return {
     step,
     start: (selection: PurchaseSelection) => dispatch(checkoutStarted(selection)),
+    showResult: () => dispatch(resultShown()),
+    finish: () => dispatch(checkoutFinished()),
   };
 }
