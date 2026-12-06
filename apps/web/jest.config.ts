@@ -2,7 +2,7 @@ import type { Config } from 'jest';
 
 const config: Config = {
   rootDir: '.',
-  testEnvironment: 'jsdom',
+  testEnvironment: 'jest-fixed-jsdom',
   setupFilesAfterEnv: ['<rootDir>/test/setup-tests.ts'],
   testMatch: ['<rootDir>/src/**/*.spec.{ts,tsx}', '<rootDir>/test/**/*.spec.{ts,tsx}'],
   transform: {

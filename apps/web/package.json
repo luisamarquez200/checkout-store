@@ -23,6 +23,7 @@
     "identity-obj-proxy": "^3.0.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
+    "jest-fixed-jsdom": "^0.0.11",
     "sass": "^1.108.2",
     "sharp": "^0.35.6",
     "ts-jest": "^29.4.15",
