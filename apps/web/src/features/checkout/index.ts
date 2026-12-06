@@ -16,3 +16,9 @@ export {
   type CheckoutServices,
   type CheckoutState,
 } from './store/checkout.slice';
+export {
+  type PersistedCheckout,
+  persistedCheckoutSchema,
+  restoreCheckout,
+  toPersistedCheckout,
+} from './store/checkout.persistence';
