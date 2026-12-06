@@ -18,8 +18,9 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@test/*": ["./test/*"]
     }
   },
-  "include": ["src", "test", "vite.config.ts", "jest.config.ts"]
+  "include": ["src", "test", "vite.config.mts", "jest.config.ts"]
 }
