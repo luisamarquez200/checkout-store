@@ -28,5 +28,5 @@
       "@test/*": ["./test/*"]
     }
   },
-  "include": ["src", "test", "scripts"]
+  "include": ["src", "test", "scripts", "jest.config.ts"]
 }

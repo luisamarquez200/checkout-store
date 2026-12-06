@@ -33,7 +33,8 @@ describe('DynamoOrderFulfillmentAdapter', () => {
     dynamo.on(TransactWriteCommand).resolves({});
 
     await expect(adapter.fulfill({ transaction, delivery })).resolves.toEqual(ok(transaction));
-    expect(dynamo.commandCalls(TransactWriteCommand)[0]?.args[0].input.TransactItems).toEqual([
+    const items = dynamo.commandCalls(TransactWriteCommand)[0]?.args[0].input.TransactItems;
+    expect(items?.slice(0, 2)).toEqual([
       {
         Update: {
           TableName: 'products',
@@ -50,14 +51,12 @@ describe('DynamoOrderFulfillmentAdapter', () => {
           ConditionExpression: 'attribute_not_exists(id)',
         },
       },
-      {
-        Put: expect.objectContaining({
-          TableName: 'transactions',
-          Item: transactionItemMapper.toItem(transaction),
-          ExpressionAttributeValues: { ':status': 'APPROVED' },
-        }),
-      },
     ]);
+    expect(items?.[2]?.Put).toMatchObject({
+      TableName: 'transactions',
+      Item: transactionItemMapper.toItem(transaction),
+      ExpressionAttributeValues: { ':status': 'APPROVED' },
+    });
   });
 
   it('returns OUT_OF_STOCK when the stock condition fails', async () => {

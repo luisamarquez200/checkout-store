@@ -1,3 +1,4 @@
+import { Server } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '@app/app.module';
@@ -32,4 +33,13 @@ export const createTestApp = async (
   const app = configureApp(moduleRef.createNestApplication());
   await app.init();
   return app;
+};
+
+/** Nest types its HTTP server as `any`; narrow it before handing it to supertest. */
+const isHttpServer = (value: unknown): value is Server => value instanceof Server;
+
+export const httpServerOf = (app: INestApplication): Server => {
+  const server: unknown = app.getHttpServer();
+  if (!isHttpServer(server)) throw new Error('The Nest application has no HTTP server');
+  return server;
 };

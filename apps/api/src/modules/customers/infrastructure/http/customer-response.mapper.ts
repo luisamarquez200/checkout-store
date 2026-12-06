@@ -1,7 +1,7 @@
 import type { Customer } from '@modules/customers/domain/customer.entity';
-import type { CustomerResponseDto } from './customer-response.dto';
+import type { CustomerResponse } from './customer-response.dto';
 
-export const toCustomerResponse = (customer: Customer): CustomerResponseDto => ({
+export const toCustomerResponse = (customer: Customer): CustomerResponse => ({
   id: customer.id,
   fullName: customer.fullName,
   email: customer.email.value,

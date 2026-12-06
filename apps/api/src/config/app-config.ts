@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { z } from 'zod';
-import type { FeesInCents } from '@modules/transactions/domain/transaction-amounts.value-object';
+import type { FeesInCents } from '@modules/transactions';
 import { err, ok, type Result } from '@shared/result';
 
 export const APP_CONFIG = Symbol('APP_CONFIG');

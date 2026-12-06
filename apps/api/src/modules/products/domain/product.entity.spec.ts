@@ -7,9 +7,9 @@ import { Product } from './product.entity';
 
 describe('Product', () => {
   it('rejects a negative or fractional stock and an empty name', () => {
-    const product = aProduct().build();
+    const { id, description, price, imageUrl } = aProduct().build();
 
-    const result = Product.create({ ...product, name: '', stock: -1 });
+    const result = Product.create({ id, name: '', description, price, stock: -1, imageUrl });
 
     expect(result).toEqual(
       err(

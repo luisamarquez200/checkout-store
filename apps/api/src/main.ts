@@ -11,6 +11,8 @@ async function bootstrap(): Promise<void> {
     process.exit(1);
   }
 
+  // Nest declares its options as a class but documents plain objects as the way to pass them.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
   const app = await NestFactory.create(AppModule.forRoot(config.value), { bufferLogs: true });
   await configureApp(app).listen(config.value.port);
 }

@@ -3,7 +3,7 @@ import {
   type Transaction,
   TransactionStatus,
 } from '@modules/transactions/domain/transaction.entity';
-import { DeliveryStatus } from '@modules/deliveries/domain/delivery.entity';
+import { DeliveryStatus } from '@modules/deliveries';
 import { infrastructureError, notFound } from '@shared/domain-error';
 import { err, ok } from '@shared/result';
 import { DELIVERY_ID, TRANSACTION_ID } from '@test/builders/delivery.builder';

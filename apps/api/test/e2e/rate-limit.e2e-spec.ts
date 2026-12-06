@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { CREATE_TRANSACTION_LIMIT } from '@modules/transactions/infrastructure/http/transactions.controller';
-import { createTestApp } from '@test/support/test-app';
+import { createTestApp, httpServerOf } from '@test/support/test-app';
 
 describe('POST /api/v1/transactions rate limit (e2e)', () => {
   let app: INestApplication;
@@ -15,7 +15,7 @@ describe('POST /api/v1/transactions rate limit (e2e)', () => {
   });
 
   it(`answers 429 after ${CREATE_TRANSACTION_LIMIT.limit} requests per minute`, async () => {
-    const send = () => request(app.getHttpServer()).post('/api/v1/transactions').send({});
+    const send = () => request(httpServerOf(app)).post('/api/v1/transactions').send({});
 
     for (let attempt = 0; attempt < CREATE_TRANSACTION_LIMIT.limit; attempt += 1) {
       expect((await send()).status).toBe(400);

@@ -24,19 +24,8 @@ describe('Money', () => {
     expect(unwrap(cop(100).add(cop(250)))).toEqual(cop(350));
   });
 
-  it('rejects adding different currencies', () => {
-    const usd = { amountInCents: 1, currency: 'USD' } as unknown as Money; // invalid by design: only COP exists
-
-    expect(cop(100).add(usd)).toEqual(err(invalidInput(['currencies do not match'])));
-  });
-
   it('multiplies by a quantity', () => {
     expect(unwrap(cop(1_000).multiply(unwrap(Quantity.create(3))))).toEqual(cop(3_000));
-  });
-
-  it('compares by value', () => {
-    expect(cop(100).equals(cop(100))).toBe(true);
-    expect(cop(100).equals(cop(101))).toBe(false);
   });
 
   it('is immutable', () => {

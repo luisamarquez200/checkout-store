@@ -14,7 +14,7 @@ import { aProduct, PRODUCT_ID } from '@test/builders/product.builder';
 import { InMemoryCustomerRepository } from '@test/fakes/in-memory-customer.repository';
 import { InMemoryDeliveryRepository } from '@test/fakes/in-memory-delivery.repository';
 import { InMemoryProductRepository } from '@test/fakes/in-memory-product.repository';
-import { createTestApp } from '@test/support/test-app';
+import { createTestApp, httpServerOf } from '@test/support/test-app';
 
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 
@@ -39,7 +39,7 @@ describe('read endpoints (e2e)', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  const get = (path: string) => request(app.getHttpServer()).get(`/api/v1${path}`);
+  const get = (path: string) => request(httpServerOf(app)).get(`/api/v1${path}`);
 
   describe('GET /products', () => {
     it('lists products as response DTOs', async () => {

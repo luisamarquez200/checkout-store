@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { createTestApp } from '@test/support/test-app';
+import { z } from 'zod';
+import { createTestApp, httpServerOf } from '@test/support/test-app';
 
 describe('Swagger (e2e)', () => {
   let app: INestApplication;
@@ -14,16 +15,18 @@ describe('Swagger (e2e)', () => {
   });
 
   it('serves the UI at /api/docs', async () => {
-    const response = await request(app.getHttpServer()).get('/api/docs/');
+    const response = await request(httpServerOf(app)).get('/api/docs/');
 
     expect(response.status).toBe(200);
     expect(response.text).toContain('swagger-ui');
   });
 
   it('documents every endpoint', async () => {
-    const response = await request(app.getHttpServer()).get('/api/docs/json');
+    const response = await request(httpServerOf(app)).get('/api/docs/json');
 
-    expect(Object.keys(response.body.paths)).toEqual(
+    const { paths } = z.object({ paths: z.record(z.string(), z.unknown()) }).parse(response.body);
+
+    expect(Object.keys(paths)).toEqual(
       expect.arrayContaining([
         '/api/v1/products',
         '/api/v1/products/{id}',

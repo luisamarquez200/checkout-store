@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { z } from 'zod';
 import { CUSTOMER_REPOSITORY } from '@modules/customers/customers.tokens';
 import { DELIVERY_REPOSITORY } from '@modules/deliveries/deliveries.tokens';
 import { PRODUCT_REPOSITORY } from '@modules/products/products.tokens';
@@ -26,7 +27,7 @@ import { InMemoryDeliveryRepository } from '@test/fakes/in-memory-delivery.repos
 import { InMemoryOrderFulfillment } from '@test/fakes/in-memory-order-fulfillment';
 import { InMemoryProductRepository } from '@test/fakes/in-memory-product.repository';
 import { InMemoryTransactionRepository } from '@test/fakes/in-memory-transaction.repository';
-import { createTestApp, TEST_CONFIG } from '@test/support/test-app';
+import { createTestApp, httpServerOf, TEST_CONFIG } from '@test/support/test-app';
 
 const PRICE_IN_CENTS = 10_000_000;
 const TOTAL_IN_CENTS = 11_300_000;
@@ -69,7 +70,7 @@ describe('transactions and webhooks (e2e)', () => {
     await app.close();
   });
 
-  const server = () => app.getHttpServer();
+  const server = () => httpServerOf(app);
   const createTransaction = (body: object) =>
     request(server()).post('/api/v1/transactions').send(body);
 
@@ -104,15 +105,14 @@ describe('transactions and webhooks (e2e)', () => {
       const response = await createTransaction(body);
 
       expect(response.status).toBe(400);
-      expect(response.body).toEqual({
-        statusCode: 400,
-        error: 'Bad Request',
-        message: expect.arrayContaining([
+      const { message } = z.object({ message: z.array(z.string()) }).parse(response.body);
+      expect(message).toEqual(
+        expect.arrayContaining([
           'property amountInCents should not exist',
           'payment.property cardNumber should not exist',
           'payment.property cvc should not exist',
         ]),
-      });
+      );
       expect(transactions.all()).toHaveLength(0);
     });
 
@@ -122,14 +122,14 @@ describe('transactions and webhooks (e2e)', () => {
       const response = await createTransaction(body);
 
       expect(response.status).toBe(400);
-      expect(response.body.message).toEqual(['customer.email must be an email']);
+      expect(response.body).toMatchObject({ message: ['customer.email must be an email'] });
     });
 
     it('answers 409 when there is not enough stock', async () => {
       const response = await createTransaction({ ...validBody(), quantity: 3 });
 
       expect(response.status).toBe(409);
-      expect(response.body.error).toBe('Conflict');
+      expect(response.body).toMatchObject({ error: 'Conflict' });
     });
 
     it('fulfills right away when the gateway approves synchronously', async () => {
@@ -221,7 +221,7 @@ describe('transactions and webhooks (e2e)', () => {
       );
 
       expect(response.status).toBe(400);
-      expect(response.body.message).toEqual(['Invalid event signature']);
+      expect(response.body).toMatchObject({ message: ['Invalid event signature'] });
       expect(findByReference).not.toHaveBeenCalled();
     });
 

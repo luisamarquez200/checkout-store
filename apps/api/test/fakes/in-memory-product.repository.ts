@@ -27,7 +27,9 @@ export class InMemoryProductRepository implements ProductRepositoryPort {
   decrementStock(id: string, quantity: number): boolean {
     const product = this.products.get(id);
     if (!product || product.stock < quantity) return false;
-    const updated = Product.create({ ...product, stock: product.stock - quantity });
+    const { name, description, price, imageUrl } = product;
+    const stock = product.stock - quantity;
+    const updated = Product.create({ id, name, description, price, stock, imageUrl });
     this.products.set(id, unwrap(updated));
     return true;
   }

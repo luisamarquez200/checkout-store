@@ -1,8 +1,18 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Currency } from '@shared/domain/money.value-object';
 
-// Response schema only: instances are object literals built by the mapper, hence the `!`.
-export class ProductResponseDto {
+export interface ProductResponse {
+  id: string;
+  name: string;
+  description: string;
+  priceInCents: number;
+  currency: Currency;
+  stock: number;
+  imageUrl: string;
+}
+
+// Swagger schema of ProductResponse; never instantiated, hence the `!`.
+export class ProductResponseDto implements ProductResponse {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty({ example: 'Audífonos inalámbricos' }) name!: string;
   @ApiProperty() description!: string;

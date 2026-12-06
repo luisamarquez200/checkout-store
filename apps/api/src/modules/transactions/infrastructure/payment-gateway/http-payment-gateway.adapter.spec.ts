@@ -56,7 +56,8 @@ describe('HttpPaymentGatewayAdapter', () => {
         'Content-Type': 'application/json',
       });
       expect(init?.signal).toBeInstanceOf(AbortSignal);
-      expect(JSON.parse(String(init?.body))).toEqual({
+      const body = init?.body;
+      expect(typeof body === 'string' ? JSON.parse(body) : body).toEqual({
         reference: 'CS-REF-1',
         amount_in_cents: 26_300_000,
         currency: 'COP',

@@ -43,6 +43,8 @@ describe('TransactionAmounts', () => {
   it('restores stored amounts as they were', () => {
     const amounts = unwrap(TransactionAmounts.calculate(price(100), units(1), FEES));
 
-    expect(TransactionAmounts.restore({ ...amounts })).toEqual(amounts);
+    const { product, baseFee, deliveryFee, total } = amounts;
+
+    expect(TransactionAmounts.restore({ product, baseFee, deliveryFee, total })).toEqual(amounts);
   });
 });

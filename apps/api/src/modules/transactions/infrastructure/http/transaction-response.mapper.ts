@@ -1,8 +1,8 @@
 import { toDeliveryAddressResponse } from '@modules/deliveries/infrastructure/http/delivery-response.mapper';
 import type { Transaction } from '@modules/transactions/domain/transaction.entity';
-import type { TransactionResponseDto } from './transaction-response.dto';
+import type { TransactionResponse } from './transaction-response.dto';
 
-export const toTransactionResponse = (transaction: Transaction): TransactionResponseDto => ({
+export const toTransactionResponse = (transaction: Transaction): TransactionResponse => ({
   id: transaction.id,
   reference: transaction.reference.value,
   productId: transaction.productId,

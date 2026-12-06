@@ -1,5 +1,5 @@
 import { BatchWriteCommand } from '@aws-sdk/lib-dynamodb';
-import { Product } from '@modules/products/domain/product.entity';
+import { Product } from '@modules/products';
 import { productItemMapper } from '@modules/products/infrastructure/persistence/product-item.mapper';
 import { Money } from '@shared/domain/money.value-object';
 import { createDynamoDocumentClient } from '@shared/infrastructure/dynamodb/dynamodb.client';

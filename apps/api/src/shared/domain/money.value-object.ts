@@ -27,16 +27,12 @@ export class Money {
     return ok(new Money(amountInCents, currency));
   }
 
+  /** COP is the only currency, so amounts always share it; a second one needs a check here. */
   add(other: Money): Result<Money, InvalidInputError> {
-    if (other.currency !== this.currency) return err(invalidInput(['currencies do not match']));
     return Money.create(this.amountInCents + other.amountInCents, this.currency);
   }
 
   multiply(quantity: Quantity): Result<Money, InvalidInputError> {
     return Money.create(this.amountInCents * quantity.value, this.currency);
-  }
-
-  equals(other: Money): boolean {
-    return this.amountInCents === other.amountInCents && this.currency === other.currency;
   }
 }

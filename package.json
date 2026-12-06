@@ -10,7 +10,7 @@
     "infra"
   ],
   "scripts": {
-    "lint": "eslint .",
+    "lint": "eslint . && npm run lint:deps --workspaces --if-present",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "dependency-cruiser": "^18.9.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react-hooks": "^7.1.1",

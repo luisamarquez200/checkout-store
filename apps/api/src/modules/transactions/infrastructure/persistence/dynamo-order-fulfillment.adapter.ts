@@ -19,7 +19,7 @@ const STOCK_ITEM_INDEX = 0;
 
 const isStockConditionFailure = (error: unknown): boolean =>
   error instanceof TransactionCanceledException &&
-  error.CancellationReasons?.[STOCK_ITEM_INDEX]?.Code === CONDITIONAL_CHECK_FAILED;
+  error.CancellationReasons?.at(STOCK_ITEM_INDEX)?.Code === CONDITIONAL_CHECK_FAILED;
 
 export class DynamoOrderFulfillmentAdapter implements OrderFulfillmentPort {
   constructor(

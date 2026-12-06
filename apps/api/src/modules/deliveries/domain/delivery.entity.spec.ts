@@ -41,6 +41,20 @@ describe('Delivery', () => {
   it('restores a stored delivery as it was', () => {
     const delivery = aDelivery().build();
 
-    expect(Delivery.restore({ ...delivery })).toEqual(delivery);
+    const { id, transactionId, customerId, productId, quantity, address, status, createdAt } =
+      delivery;
+
+    const restored = Delivery.restore({
+      id,
+      transactionId,
+      customerId,
+      productId,
+      quantity,
+      address,
+      status,
+      createdAt,
+    });
+
+    expect(restored).toEqual(delivery);
   });
 });

@@ -109,6 +109,6 @@ describe('loadDynamoConfig', () => {
       ok: true,
       value: { region: 'us-east-1', endpoint: undefined, tablePrefix: 'dev' },
     });
-    expect(loadDynamoConfig()).toMatchObject({ ok: expect.any(Boolean) });
+    expect(typeof loadDynamoConfig().ok).toBe('boolean');
   });
 });

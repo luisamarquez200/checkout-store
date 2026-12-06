@@ -1,29 +1,31 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createLoggerModule } from './logger.module';
+import { correlationIdFrom, logLevelFor } from './logger.module';
 
-type LevelFn = (req: IncomingMessage, res: ServerResponse, error?: Error) => string;
-
-const levelFnOf = (): LevelFn => {
-  const options = createLoggerModule('info').providers?.find(
-    (provider: unknown) =>
-      typeof provider === 'object' && provider !== null && 'useValue' in provider,
-  ) as unknown as {
-    useValue: { pinoHttp: { customLogLevel: LevelFn; redact: { paths: string[] } } };
-  };
-  return options.useValue.pinoHttp.customLogLevel;
-};
-
-describe('createLoggerModule', () => {
-  const level = levelFnOf();
-  const req = {} as IncomingMessage;
-  const res = (statusCode: number) => ({ statusCode }) as ServerResponse;
-
+describe('logLevelFor', () => {
   it.each([
     [200, undefined, 'info'],
     [404, undefined, 'warn'],
     [502, undefined, 'error'],
     [200, new Error('boom'), 'error'],
   ])('logs status %i (error: %p) as %s', (status, error, expected) => {
-    expect(level(req, res(status), error)).toBe(expected);
+    expect(logLevelFor(status, error)).toBe(expected);
+  });
+});
+
+describe('correlationIdFrom', () => {
+  const generate = () => 'generated-id';
+
+  it('reuses a well-formed incoming id', () => {
+    expect(correlationIdFrom('abc-123', generate)).toBe('abc-123');
+  });
+
+  it.each([undefined, ['a', 'b'], 'with spaces', 'x'.repeat(65)])(
+    'generates a new id instead of %p',
+    (header) => {
+      expect(correlationIdFrom(header, generate)).toBe('generated-id');
+    },
+  );
+
+  it('generates uuids by default', () => {
+    expect(correlationIdFrom(undefined)).toMatch(/^[0-9a-f-]{36}$/);
   });
 });

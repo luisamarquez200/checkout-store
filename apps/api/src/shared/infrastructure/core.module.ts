@@ -2,7 +2,8 @@ import { type DynamicModule, Global, Module } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '@config/app-config';
 import { createDynamoDocumentClient } from '@shared/infrastructure/dynamodb/dynamodb.client';
 import { buildTableNames } from '@shared/infrastructure/dynamodb/tables';
-import { systemClock, uuidGenerator } from './random-ids';
+import { systemClock } from './system-clock.adapter';
+import { uuidGenerator } from './uuid-generator.adapter';
 import { CLOCK, DYNAMODB_CLIENT, ID_GENERATOR, TABLE_NAMES } from './tokens';
 
 @Global()
