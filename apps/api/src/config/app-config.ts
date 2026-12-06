@@ -1,8 +1,19 @@
+import { existsSync } from 'node:fs';
+import { z } from 'zod';
 import type { Fees } from '@modules/transactions/domain/amounts';
-import { combine, err, ok, type Result } from '@shared/result';
-import type { FieldValidation } from '@shared/validation';
+import { err, ok, type Result } from '@shared/result';
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
+
+export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
+export type LogLevel = (typeof LOG_LEVELS)[number];
+
+const DEFAULT_PORT = 3000;
+const DEFAULT_LOG_LEVEL: LogLevel = 'info';
+const DEFAULT_BASE_FEE_IN_CENTS = 500_000;
+const DEFAULT_DELIVERY_FEE_IN_CENTS = 800_000;
+const DEFAULT_GATEWAY_TIMEOUT_MS = 10_000;
+const LOCAL_ENV_FILE = '.env';
 
 export interface DynamoConfig {
   region: string;
@@ -19,9 +30,6 @@ export interface PaymentGatewayConfig {
   timeoutMs: number;
 }
 
-export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
-export type LogLevel = (typeof LOG_LEVELS)[number];
-
 export interface AppConfig {
   port: number;
   logLevel: LogLevel;
@@ -31,81 +39,97 @@ export interface AppConfig {
   paymentGateway: PaymentGatewayConfig;
 }
 
-type Env = Record<string, string | undefined>;
+type Environment = Record<string, string | undefined>;
 
-const required = (env: Env, name: string): FieldValidation<string> => {
-  const value = env[name]?.trim();
-  return value ? ok(value) : err([`${name} is required`]);
+const blankToUndefined = (value: unknown): unknown =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+
+const requiredText = z.preprocess(blankToUndefined, z.string({ error: 'is required' }).trim());
+const optionalText = z.preprocess(blankToUndefined, z.string().trim().optional());
+const nonNegativeInteger = (fallback: number) =>
+  z.preprocess(
+    blankToUndefined,
+    z.coerce
+      .number()
+      .int({ error: 'must be a non-negative integer' })
+      .nonnegative({ error: 'must be a non-negative integer' })
+      .default(fallback),
+  );
+const baseUrl = z.preprocess(
+  blankToUndefined,
+  z
+    .url({ error: (issue) => (issue.input === undefined ? 'is required' : 'must be a URL') })
+    .transform((value) => value.replace(/\/+$/, '')),
+);
+
+const dynamoFields = {
+  AWS_REGION: requiredText,
+  DYNAMODB_ENDPOINT: optionalText,
+  DYNAMODB_TABLE_PREFIX: requiredText,
 };
 
-const optional = (env: Env, name: string): FieldValidation<string | undefined> =>
-  ok(env[name]?.trim() || undefined);
+const toDynamoConfig = (env: z.infer<z.ZodObject<typeof dynamoFields>>): DynamoConfig => ({
+  region: env.AWS_REGION,
+  endpoint: env.DYNAMODB_ENDPOINT,
+  tablePrefix: env.DYNAMODB_TABLE_PREFIX,
+});
 
-const integer = (env: Env, name: string, fallback: number): FieldValidation<number> => {
-  const raw = env[name]?.trim();
-  if (!raw) return ok(fallback);
-  const value = Number(raw);
-  return Number.isSafeInteger(value) && value >= 0
-    ? ok(value)
-    : err([`${name} must be a non-negative integer`]);
+const dynamoSchema = z.object(dynamoFields).transform(toDynamoConfig);
+
+const appSchema = z
+  .object({
+    PORT: nonNegativeInteger(DEFAULT_PORT),
+    LOG_LEVEL: z.preprocess(
+      blankToUndefined,
+      z
+        .enum(LOG_LEVELS, { error: `must be one of ${LOG_LEVELS.join(', ')}` })
+        .default(DEFAULT_LOG_LEVEL),
+    ),
+    CORS_ORIGIN: requiredText,
+    BASE_FEE_IN_CENTS: nonNegativeInteger(DEFAULT_BASE_FEE_IN_CENTS),
+    DELIVERY_FEE_IN_CENTS: nonNegativeInteger(DEFAULT_DELIVERY_FEE_IN_CENTS),
+    PAYMENT_GATEWAY_BASE_URL: baseUrl,
+    PAYMENT_GATEWAY_PUBLIC_KEY: requiredText,
+    PAYMENT_GATEWAY_PRIVATE_KEY: requiredText,
+    PAYMENT_GATEWAY_INTEGRITY_SECRET: requiredText,
+    PAYMENT_GATEWAY_EVENTS_SECRET: requiredText,
+    PAYMENT_GATEWAY_TIMEOUT_MS: nonNegativeInteger(DEFAULT_GATEWAY_TIMEOUT_MS),
+    ...dynamoFields,
+  })
+  .transform((env): AppConfig => ({
+    port: env.PORT,
+    logLevel: env.LOG_LEVEL,
+    corsOrigins: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
+    fees: {
+      baseFeeInCents: env.BASE_FEE_IN_CENTS,
+      deliveryFeeInCents: env.DELIVERY_FEE_IN_CENTS,
+    },
+    dynamo: toDynamoConfig(env),
+    paymentGateway: {
+      baseUrl: env.PAYMENT_GATEWAY_BASE_URL,
+      publicKey: env.PAYMENT_GATEWAY_PUBLIC_KEY,
+      privateKey: env.PAYMENT_GATEWAY_PRIVATE_KEY,
+      integritySecret: env.PAYMENT_GATEWAY_INTEGRITY_SECRET,
+      eventsSecret: env.PAYMENT_GATEWAY_EVENTS_SECRET,
+      timeoutMs: env.PAYMENT_GATEWAY_TIMEOUT_MS,
+    },
+  }));
+
+const parseWith = <T>(schema: z.ZodType<T>, env: Environment): Result<T, string[]> => {
+  const parsed = schema.safeParse(env);
+  if (parsed.success) return ok(parsed.data);
+  return err(parsed.error.issues.map((issue) => `${issue.path.join('.')} ${issue.message}`));
 };
 
-const logLevel = (env: Env): FieldValidation<LogLevel> => {
-  const value = env.LOG_LEVEL?.trim() || 'info';
-  const level = LOG_LEVELS.find((candidate) => candidate === value);
-  return level ? ok(level) : err([`LOG_LEVEL must be one of ${LOG_LEVELS.join(', ')}`]);
+/** The only place that reads `process.env`; a local `.env` file is loaded when present. */
+const readEnvironment = (): Environment => {
+  if (existsSync(LOCAL_ENV_FILE)) process.loadEnvFile(LOCAL_ENV_FILE);
+  return process.env;
 };
 
-const url = (env: Env, name: string): FieldValidation<string> => {
-  const value = required(env, name);
-  if (!value.ok) return value;
-  return URL.canParse(value.value)
-    ? ok(value.value.replace(/\/+$/, ''))
-    : err([`${name} must be a URL`]);
-};
+export const loadConfig = (env: Environment = readEnvironment()): Result<AppConfig, string[]> =>
+  parseWith(appSchema, env);
 
-export const loadConfig = (env: Env): Result<AppConfig, string[]> => {
-  const validated = combine([
-    integer(env, 'PORT', 3000),
-    logLevel(env),
-    required(env, 'CORS_ORIGIN'),
-    integer(env, 'BASE_FEE_IN_CENTS', 500_000),
-    integer(env, 'DELIVERY_FEE_IN_CENTS', 800_000),
-    required(env, 'AWS_REGION'),
-    optional(env, 'DYNAMODB_ENDPOINT'),
-    required(env, 'DYNAMODB_TABLE_PREFIX'),
-    url(env, 'PAYMENT_GATEWAY_BASE_URL'),
-    required(env, 'PAYMENT_GATEWAY_PUBLIC_KEY'),
-    required(env, 'PAYMENT_GATEWAY_PRIVATE_KEY'),
-    required(env, 'PAYMENT_GATEWAY_INTEGRITY_SECRET'),
-    required(env, 'PAYMENT_GATEWAY_EVENTS_SECRET'),
-    integer(env, 'PAYMENT_GATEWAY_TIMEOUT_MS', 10_000),
-  ]);
-  if (!validated.ok) return validated;
-
-  const [
-    port,
-    level,
-    corsOrigin,
-    baseFeeInCents,
-    deliveryFeeInCents,
-    region,
-    endpoint,
-    tablePrefix,
-    baseUrl,
-    publicKey,
-    privateKey,
-    integritySecret,
-    eventsSecret,
-    timeoutMs,
-  ] = validated.value;
-
-  return ok({
-    port,
-    logLevel: level,
-    corsOrigins: corsOrigin.split(',').map((origin) => origin.trim()),
-    fees: { baseFeeInCents, deliveryFeeInCents },
-    dynamo: { region, endpoint, tablePrefix },
-    paymentGateway: { baseUrl, publicKey, privateKey, integritySecret, eventsSecret, timeoutMs },
-  });
-};
+export const loadDynamoConfig = (
+  env: Environment = readEnvironment(),
+): Result<DynamoConfig, string[]> => parseWith(dynamoSchema, env);

@@ -1,10 +1,10 @@
 import { CreateTableCommand, ListTablesCommand } from '@aws-sdk/client-dynamodb';
 import { createDynamoDocumentClient } from '@shared/infrastructure/dynamodb/dynamodb.client';
 import { buildTableDefinitions, buildTableNames } from '@shared/infrastructure/dynamodb/tables';
-import { readDynamoEnv } from './script-env';
+import { requireDynamoConfig } from './script-config';
 
 async function main(): Promise<void> {
-  const env = readDynamoEnv();
+  const env = requireDynamoConfig();
   const client = createDynamoDocumentClient(env);
   const { TableNames: existing = [] } = await client.send(new ListTablesCommand({}));
 
