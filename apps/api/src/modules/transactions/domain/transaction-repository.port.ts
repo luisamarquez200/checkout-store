@@ -1,5 +1,5 @@
-import type { InfrastructureError, NotFoundError } from '@/shared/domain-error';
-import type { Result } from '@/shared/result';
+import type { InfrastructureError, NotFoundError } from '@shared/domain-error';
+import type { Result } from '@shared/result';
 import type { FinalTransactionStatus, Transaction } from './transaction';
 
 export interface FinalStatusChange {

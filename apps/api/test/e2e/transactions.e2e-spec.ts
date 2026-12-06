@@ -1,14 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { CUSTOMER_REPOSITORY } from '@/modules/customers/customers.tokens';
-import { PRODUCT_REPOSITORY } from '@/modules/products/products.tokens';
+import { CUSTOMER_REPOSITORY } from '@modules/customers/customers.tokens';
+import { PRODUCT_REPOSITORY } from '@modules/products/products.tokens';
 import {
   ORDER_FULFILLMENT,
   PAYMENT_GATEWAY,
   TRANSACTION_REPOSITORY,
-} from '@/modules/transactions/transactions.tokens';
-import { infrastructureError, paymentGatewayError } from '@/shared/domain-error';
-import { err, ok } from '@/shared/result';
+} from '@modules/transactions/transactions.tokens';
+import { infrastructureError, paymentGatewayError } from '@shared/domain-error';
+import { err, ok } from '@shared/result';
 import { buildCustomer, buildCustomerData, mockCustomerRepository } from '@test/fixtures/customers';
 import { buildDeliveryAddress } from '@test/fixtures/deliveries';
 import { buildSignedEvent } from '@test/fixtures/payment-events';

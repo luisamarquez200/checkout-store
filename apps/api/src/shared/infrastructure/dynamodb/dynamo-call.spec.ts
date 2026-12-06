@@ -1,7 +1,7 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { Logger } from '@nestjs/common';
-import { infrastructureError } from '@/shared/domain-error';
-import { err, ok } from '@/shared/result';
+import { infrastructureError } from '@shared/domain-error';
+import { err, ok } from '@shared/result';
 import { dynamoCall, isConditionalCheckFailure, toInfrastructureError } from './dynamo-call';
 
 describe('dynamo call helpers', () => {

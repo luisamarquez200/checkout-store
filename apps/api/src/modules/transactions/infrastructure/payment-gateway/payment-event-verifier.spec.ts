@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { invalidInput } from '@/shared/domain-error';
-import { err, ok } from '@/shared/result';
+import { invalidInput } from '@shared/domain-error';
+import { err, ok } from '@shared/result';
 import { PaymentEventVerifier } from './payment-event-verifier';
 
 const SECRET = 'test_events_secret';

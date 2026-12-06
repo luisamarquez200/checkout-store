@@ -1,7 +1,7 @@
-import type { InfrastructureError } from '@/shared/domain-error';
-import type { Result } from '@/shared/result';
-import type { Product } from '@/modules/products/domain/product';
-import type { ProductRepositoryPort } from '@/modules/products/domain/product-repository.port';
+import type { InfrastructureError } from '@shared/domain-error';
+import type { Result } from '@shared/result';
+import type { Product } from '@modules/products/domain/product';
+import type { ProductRepositoryPort } from '@modules/products/domain/product-repository.port';
 
 export class ListProductsUseCase {
   constructor(private readonly products: ProductRepositoryPort) {}

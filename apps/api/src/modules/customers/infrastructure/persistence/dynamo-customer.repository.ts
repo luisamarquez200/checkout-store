@@ -4,12 +4,12 @@ import {
   PutCommand,
   QueryCommand,
 } from '@aws-sdk/lib-dynamodb';
-import type { InfrastructureError } from '@/shared/domain-error';
-import { dynamoCall } from '@/shared/infrastructure/dynamodb/dynamo-call';
-import { CUSTOMERS_BY_EMAIL_INDEX } from '@/shared/infrastructure/dynamodb/tables';
-import { ok, type Result } from '@/shared/result';
-import type { Customer } from '@/modules/customers/domain/customer';
-import type { CustomerRepositoryPort } from '@/modules/customers/domain/customer-repository.port';
+import type { InfrastructureError } from '@shared/domain-error';
+import { dynamoCall } from '@shared/infrastructure/dynamodb/dynamo-call';
+import { CUSTOMERS_BY_EMAIL_INDEX } from '@shared/infrastructure/dynamodb/tables';
+import { ok, type Result } from '@shared/result';
+import type { Customer } from '@modules/customers/domain/customer';
+import type { CustomerRepositoryPort } from '@modules/customers/domain/customer-repository.port';
 
 export class DynamoCustomerRepository implements CustomerRepositoryPort {
   constructor(

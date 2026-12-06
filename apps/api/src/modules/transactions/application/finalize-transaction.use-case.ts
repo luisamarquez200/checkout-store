@@ -1,15 +1,15 @@
-import type { InfrastructureError, NotFoundError } from '@/shared/domain-error';
-import type { Clock } from '@/shared/ports/clock.port';
-import type { IdGenerator } from '@/shared/ports/id-generator.port';
-import { err, ok, type Result } from '@/shared/result';
-import { createDelivery } from '@/modules/deliveries/domain/delivery';
-import type { OrderFulfillmentPort } from '@/modules/transactions/domain/order-fulfillment.port';
+import type { InfrastructureError, NotFoundError } from '@shared/domain-error';
+import type { Clock } from '@shared/ports/clock.port';
+import type { IdGenerator } from '@shared/ports/id-generator.port';
+import { err, ok, type Result } from '@shared/result';
+import { createDelivery } from '@modules/deliveries/domain/delivery';
+import type { OrderFulfillmentPort } from '@modules/transactions/domain/order-fulfillment.port';
 import {
   type FinalTransactionStatus,
   markFulfilled,
   type Transaction,
-} from '@/modules/transactions/domain/transaction';
-import type { TransactionRepositoryPort } from '@/modules/transactions/domain/transaction-repository.port';
+} from '@modules/transactions/domain/transaction';
+import type { TransactionRepositoryPort } from '@modules/transactions/domain/transaction-repository.port';
 
 export interface FinalizeTransactionCommand {
   transactionId: string;

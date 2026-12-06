@@ -1,4 +1,4 @@
-import type { DeliveryAddress } from '@/modules/deliveries/domain/delivery';
+import type { DeliveryAddress } from '@modules/deliveries/domain/delivery';
 import type { TransactionAmounts } from './amounts';
 
 export type TransactionStatus = 'PENDING' | 'APPROVED' | 'DECLINED' | 'VOIDED' | 'ERROR';

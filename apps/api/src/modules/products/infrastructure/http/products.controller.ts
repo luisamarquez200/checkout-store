@@ -1,9 +1,9 @@
 import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
 import { ApiNotFoundResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { unwrapOrThrow } from '@/shared/infrastructure/http/to-http-exception';
-import { GetProductUseCase } from '@/modules/products/application/get-product.use-case';
-import { ListProductsUseCase } from '@/modules/products/application/list-products.use-case';
-import type { Product } from '@/modules/products/domain/product';
+import { unwrapOrThrow } from '@shared/infrastructure/http/to-http-exception';
+import { GetProductUseCase } from '@modules/products/application/get-product.use-case';
+import { ListProductsUseCase } from '@modules/products/application/list-products.use-case';
+import type { Product } from '@modules/products/domain/product';
 import { ProductResponse } from './product.response';
 
 @ApiTags('products')

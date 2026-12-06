@@ -1,6 +1,6 @@
 import { buildCustomerData } from '@test/fixtures/customers';
-import { invalidInput } from '@/shared/domain-error';
-import { err, ok } from '@/shared/result';
+import { invalidInput } from '@shared/domain-error';
+import { err, ok } from '@shared/result';
 import { createCustomer, validateCustomerData } from './customer';
 
 describe('customer', () => {

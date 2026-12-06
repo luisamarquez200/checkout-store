@@ -3,7 +3,7 @@ import type {
   Delivery,
   DeliveryAddress,
   DeliveryStatus,
-} from '@/modules/deliveries/domain/delivery';
+} from '@modules/deliveries/domain/delivery';
 
 export class DeliveryAddressResponse implements DeliveryAddress {
   @ApiProperty({ example: 'Calle 10 # 20-30' }) addressLine!: string;

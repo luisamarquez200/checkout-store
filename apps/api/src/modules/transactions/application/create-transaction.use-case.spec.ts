@@ -15,9 +15,9 @@ import {
   notFound,
   outOfStock,
   paymentGatewayError,
-} from '@/shared/domain-error';
-import { err, ok } from '@/shared/result';
-import type { Transaction } from '@/modules/transactions/domain/transaction';
+} from '@shared/domain-error';
+import { err, ok } from '@shared/result';
+import type { Transaction } from '@modules/transactions/domain/transaction';
 import {
   type CreateTransactionCommand,
   CreateTransactionUseCase,

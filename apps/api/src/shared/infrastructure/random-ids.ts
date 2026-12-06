@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import type { ReferenceGenerator } from '@/modules/transactions/domain/reference-generator.port';
-import type { Clock } from '@/shared/ports/clock.port';
-import type { IdGenerator } from '@/shared/ports/id-generator.port';
+import type { ReferenceGenerator } from '@modules/transactions/domain/reference-generator.port';
+import type { Clock } from '@shared/ports/clock.port';
+import type { IdGenerator } from '@shared/ports/id-generator.port';
 
 export const uuidGenerator: IdGenerator = { generate: () => randomUUID() };
 

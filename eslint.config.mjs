@@ -23,6 +23,17 @@ export default tseslint.config(
       ],
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       'no-console': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^\\.\\./',
+              message: 'Use a path alias (@shared, @modules, @config, @app, @test) instead of ../',
+            },
+          ],
+        },
+      ],
     },
   },
   {

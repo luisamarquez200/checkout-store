@@ -1,6 +1,6 @@
-import type { Fees } from '@/modules/transactions/domain/amounts';
-import { combine, err, ok, type Result } from '@/shared/result';
-import type { FieldValidation } from '@/shared/validation';
+import type { Fees } from '@modules/transactions/domain/amounts';
+import { combine, err, ok, type Result } from '@shared/result';
+import type { FieldValidation } from '@shared/validation';
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
 

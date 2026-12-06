@@ -7,8 +7,8 @@ import {
   notFound,
   outOfStock,
   paymentGatewayError,
-} from '@/shared/domain-error';
-import { err, ok } from '@/shared/result';
+} from '@shared/domain-error';
+import { err, ok } from '@shared/result';
 import { toHttpException, unwrapOrThrow } from './to-http-exception';
 
 describe('toHttpException', () => {

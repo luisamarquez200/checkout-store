@@ -1,14 +1,14 @@
 import { TransactionCanceledException } from '@aws-sdk/client-dynamodb';
 import { type DynamoDBDocumentClient, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
-import { type InfrastructureError, type OutOfStockError, outOfStock } from '@/shared/domain-error';
-import { toInfrastructureError } from '@/shared/infrastructure/dynamodb/dynamo-call';
-import type { TableNames } from '@/shared/infrastructure/dynamodb/tables';
-import { err, ok, type Result } from '@/shared/result';
+import { type InfrastructureError, type OutOfStockError, outOfStock } from '@shared/domain-error';
+import { toInfrastructureError } from '@shared/infrastructure/dynamodb/dynamo-call';
+import type { TableNames } from '@shared/infrastructure/dynamodb/tables';
+import { err, ok, type Result } from '@shared/result';
 import type {
   Fulfillment,
   OrderFulfillmentPort,
-} from '@/modules/transactions/domain/order-fulfillment.port';
-import type { Transaction } from '@/modules/transactions/domain/transaction';
+} from '@modules/transactions/domain/order-fulfillment.port';
+import type { Transaction } from '@modules/transactions/domain/transaction';
 
 const isStockConditionFailure = (error: unknown): boolean =>
   error instanceof TransactionCanceledException &&

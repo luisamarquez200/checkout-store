@@ -1,10 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
-import { APP_CONFIG, type AppConfig } from './config/app-config';
-import { HttpExceptionFilter } from './shared/infrastructure/http/http-exception.filter';
-import { setupSwagger } from './shared/infrastructure/http/swagger';
-import { createValidationPipe } from './shared/infrastructure/http/validation.pipe';
+import { APP_CONFIG, type AppConfig } from '@config/app-config';
+import { HttpExceptionFilter } from '@shared/infrastructure/http/http-exception.filter';
+import { setupSwagger } from '@shared/infrastructure/http/swagger';
+import { createValidationPipe } from '@shared/infrastructure/http/validation.pipe';
 
 export const API_PREFIX = 'api/v1';
 

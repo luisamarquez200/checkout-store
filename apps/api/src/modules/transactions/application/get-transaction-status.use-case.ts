@@ -1,8 +1,8 @@
-import { type InfrastructureError, type NotFoundError, notFound } from '@/shared/domain-error';
-import { err, ok, type Result } from '@/shared/result';
-import type { PaymentGatewayPort } from '@/modules/transactions/domain/payment-gateway.port';
-import { isFinalStatus, type Transaction } from '@/modules/transactions/domain/transaction';
-import type { TransactionRepositoryPort } from '@/modules/transactions/domain/transaction-repository.port';
+import { type InfrastructureError, type NotFoundError, notFound } from '@shared/domain-error';
+import { err, ok, type Result } from '@shared/result';
+import type { PaymentGatewayPort } from '@modules/transactions/domain/payment-gateway.port';
+import { isFinalStatus, type Transaction } from '@modules/transactions/domain/transaction';
+import type { TransactionRepositoryPort } from '@modules/transactions/domain/transaction-repository.port';
 import type { FinalizeTransactionUseCase } from './finalize-transaction.use-case';
 
 export class GetTransactionStatusUseCase {

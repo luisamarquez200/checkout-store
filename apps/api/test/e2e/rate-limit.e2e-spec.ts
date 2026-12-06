@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { CREATE_TRANSACTION_LIMIT } from '@/modules/transactions/infrastructure/http/transactions.controller';
+import { CREATE_TRANSACTION_LIMIT } from '@modules/transactions/infrastructure/http/transactions.controller';
 import { createTestApp } from '@test/support/test-app';
 
 describe('POST /api/v1/transactions rate limit (e2e)', () => {

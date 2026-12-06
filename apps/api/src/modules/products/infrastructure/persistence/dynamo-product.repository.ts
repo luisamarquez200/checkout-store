@@ -1,9 +1,9 @@
 import { type DynamoDBDocumentClient, GetCommand, paginateScan } from '@aws-sdk/lib-dynamodb';
-import type { InfrastructureError } from '@/shared/domain-error';
-import { dynamoCall } from '@/shared/infrastructure/dynamodb/dynamo-call';
-import { ok, type Result } from '@/shared/result';
-import type { Product } from '@/modules/products/domain/product';
-import type { ProductRepositoryPort } from '@/modules/products/domain/product-repository.port';
+import type { InfrastructureError } from '@shared/domain-error';
+import { dynamoCall } from '@shared/infrastructure/dynamodb/dynamo-call';
+import { ok, type Result } from '@shared/result';
+import type { Product } from '@modules/products/domain/product';
+import type { ProductRepositoryPort } from '@modules/products/domain/product-repository.port';
 
 export class DynamoProductRepository implements ProductRepositoryPort {
   constructor(

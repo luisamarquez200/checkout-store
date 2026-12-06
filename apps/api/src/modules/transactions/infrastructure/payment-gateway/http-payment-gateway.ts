@@ -1,16 +1,16 @@
 import { Logger } from '@nestjs/common';
-import type { PaymentGatewayConfig } from '@/config/app-config';
+import type { PaymentGatewayConfig } from '@config/app-config';
 import {
   type PaymentGatewayError,
   type PaymentGatewayErrorKind,
   paymentGatewayError,
-} from '@/shared/domain-error';
-import { err, ok, type Result } from '@/shared/result';
+} from '@shared/domain-error';
+import { err, ok, type Result } from '@shared/result';
 import type {
   PaymentGatewayPort,
   PaymentRequest,
   PaymentSnapshot,
-} from '@/modules/transactions/domain/payment-gateway.port';
+} from '@modules/transactions/domain/payment-gateway.port';
 import { toStatusMessage, toTransactionStatus } from './gateway-status';
 import { buildIntegritySignature } from './integrity-signature';
 

@@ -1,8 +1,8 @@
-import type { OrderFulfillmentPort } from '@/modules/transactions/domain/order-fulfillment.port';
-import type { PaymentDetails } from '@/modules/transactions/domain/payment-details';
-import type { PaymentGatewayPort } from '@/modules/transactions/domain/payment-gateway.port';
-import type { Transaction } from '@/modules/transactions/domain/transaction';
-import type { TransactionRepositoryPort } from '@/modules/transactions/domain/transaction-repository.port';
+import type { OrderFulfillmentPort } from '@modules/transactions/domain/order-fulfillment.port';
+import type { PaymentDetails } from '@modules/transactions/domain/payment-details';
+import type { PaymentGatewayPort } from '@modules/transactions/domain/payment-gateway.port';
+import type { Transaction } from '@modules/transactions/domain/transaction';
+import type { TransactionRepositoryPort } from '@modules/transactions/domain/transaction-repository.port';
 import { buildDeliveryAddress } from './deliveries';
 
 export const FEES = { baseFeeInCents: 500_000, deliveryFeeInCents: 800_000 };

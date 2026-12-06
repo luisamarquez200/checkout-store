@@ -1,13 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { DeliveryAddressResponse } from '@/modules/deliveries/infrastructure/http/delivery.response';
-import type { TransactionAmounts } from '@/modules/transactions/domain/amounts';
+import { DeliveryAddressResponse } from '@modules/deliveries/infrastructure/http/delivery.response';
+import type { TransactionAmounts } from '@modules/transactions/domain/amounts';
 import type {
   CardBrand,
   CardSummary,
   FulfillmentStatus,
   Transaction,
   TransactionStatus,
-} from '@/modules/transactions/domain/transaction';
+} from '@modules/transactions/domain/transaction';
 
 class AmountsResponse implements TransactionAmounts {
   @ApiProperty({ example: 34_990_000 }) productAmountInCents!: number;

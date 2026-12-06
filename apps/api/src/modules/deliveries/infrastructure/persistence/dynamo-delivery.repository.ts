@@ -1,9 +1,9 @@
 import { type DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
-import type { InfrastructureError } from '@/shared/domain-error';
-import { dynamoCall } from '@/shared/infrastructure/dynamodb/dynamo-call';
-import { ok, type Result } from '@/shared/result';
-import type { Delivery } from '@/modules/deliveries/domain/delivery';
-import type { DeliveryRepositoryPort } from '@/modules/deliveries/domain/delivery-repository.port';
+import type { InfrastructureError } from '@shared/domain-error';
+import { dynamoCall } from '@shared/infrastructure/dynamodb/dynamo-call';
+import { ok, type Result } from '@shared/result';
+import type { Delivery } from '@modules/deliveries/domain/delivery';
+import type { DeliveryRepositoryPort } from '@modules/deliveries/domain/delivery-repository.port';
 
 export class DynamoDeliveryRepository implements DeliveryRepositoryPort {
   constructor(

@@ -1,13 +1,13 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
-import type { AppConfig } from './config/app-config';
-import { HealthController } from './health/health.controller';
-import { CustomersModule } from './modules/customers/customers.module';
-import { DeliveriesModule } from './modules/deliveries/deliveries.module';
-import { ProductsModule } from './modules/products/products.module';
-import { TransactionsModule } from './modules/transactions/transactions.module';
-import { CoreModule } from './shared/infrastructure/core.module';
-import { createLoggerModule } from './shared/infrastructure/logging/logger.module';
+import type { AppConfig } from '@config/app-config';
+import { HealthController } from '@modules/health/health.controller';
+import { CustomersModule } from '@modules/customers/customers.module';
+import { DeliveriesModule } from '@modules/deliveries/deliveries.module';
+import { ProductsModule } from '@modules/products/products.module';
+import { TransactionsModule } from '@modules/transactions/transactions.module';
+import { CoreModule } from '@shared/infrastructure/core.module';
+import { createLoggerModule } from '@shared/infrastructure/logging/logger.module';
 
 @Module({})
 export class AppModule {

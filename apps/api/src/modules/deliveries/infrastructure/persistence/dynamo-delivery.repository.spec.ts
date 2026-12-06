@@ -1,7 +1,7 @@
 import { GetCommand } from '@aws-sdk/lib-dynamodb';
 import { buildDelivery } from '@test/fixtures/deliveries';
 import { setupDynamoMock } from '@test/fixtures/dynamodb';
-import { ok } from '@/shared/result';
+import { ok } from '@shared/result';
 import { DynamoDeliveryRepository } from './dynamo-delivery.repository';
 
 describe('DynamoDeliveryRepository', () => {

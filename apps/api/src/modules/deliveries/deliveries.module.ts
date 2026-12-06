@@ -1,12 +1,12 @@
 import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { Module } from '@nestjs/common';
-import type { TableNames } from '@/shared/infrastructure/dynamodb/tables';
-import { DYNAMODB_CLIENT, TABLE_NAMES } from '@/shared/infrastructure/tokens';
-import { GetDeliveryUseCase } from './application/get-delivery.use-case';
+import type { TableNames } from '@shared/infrastructure/dynamodb/tables';
+import { DYNAMODB_CLIENT, TABLE_NAMES } from '@shared/infrastructure/tokens';
+import { GetDeliveryUseCase } from '@modules/deliveries/application/get-delivery.use-case';
 import { DELIVERY_REPOSITORY } from './deliveries.tokens';
-import type { DeliveryRepositoryPort } from './domain/delivery-repository.port';
-import { DeliveriesController } from './infrastructure/http/deliveries.controller';
-import { DynamoDeliveryRepository } from './infrastructure/persistence/dynamo-delivery.repository';
+import type { DeliveryRepositoryPort } from '@modules/deliveries/domain/delivery-repository.port';
+import { DeliveriesController } from '@modules/deliveries/infrastructure/http/deliveries.controller';
+import { DynamoDeliveryRepository } from '@modules/deliveries/infrastructure/persistence/dynamo-delivery.repository';
 
 @Module({
   controllers: [DeliveriesController],

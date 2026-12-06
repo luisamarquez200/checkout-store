@@ -1,5 +1,5 @@
-import type { Customer, CustomerData } from '@/modules/customers/domain/customer';
-import type { CustomerRepositoryPort } from '@/modules/customers/domain/customer-repository.port';
+import type { Customer, CustomerData } from '@modules/customers/domain/customer';
+import type { CustomerRepositoryPort } from '@modules/customers/domain/customer-repository.port';
 
 export const buildCustomerData = (overrides: Partial<CustomerData> = {}): CustomerData => ({
   fullName: 'Ana Gómez',

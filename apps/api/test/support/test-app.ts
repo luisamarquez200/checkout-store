@@ -1,8 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { AppModule } from '@/app.module';
-import { configureApp } from '@/app.setup';
-import type { AppConfig } from '@/config/app-config';
+import { AppModule } from '@app/app.module';
+import { configureApp } from '@app/app.setup';
+import type { AppConfig } from '@config/app-config';
 
 export const TEST_CONFIG: AppConfig = {
   port: 0,

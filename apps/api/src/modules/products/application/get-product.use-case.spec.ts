@@ -1,6 +1,6 @@
 import { buildProduct, mockProductRepository } from '@test/fixtures/products';
-import { infrastructureError, notFound } from '@/shared/domain-error';
-import { err, ok } from '@/shared/result';
+import { infrastructureError, notFound } from '@shared/domain-error';
+import { err, ok } from '@shared/result';
 import { GetProductUseCase } from './get-product.use-case';
 
 describe('GetProductUseCase', () => {

@@ -5,8 +5,8 @@ import {
   mockOrderFulfillment,
   mockTransactionRepository,
 } from '@test/fixtures/transactions';
-import { infrastructureError, notFound, outOfStock } from '@/shared/domain-error';
-import { err, ok } from '@/shared/result';
+import { infrastructureError, notFound, outOfStock } from '@shared/domain-error';
+import { err, ok } from '@shared/result';
 import { FinalizeTransactionUseCase } from './finalize-transaction.use-case';
 
 describe('FinalizeTransactionUseCase', () => {

@@ -1,11 +1,11 @@
-import { type InvalidInputError, invalidInput } from '@/shared/domain-error';
-import { combine, err, ok, type Result } from '@/shared/result';
+import { type InvalidInputError, invalidInput } from '@shared/domain-error';
+import { combine, err, ok, type Result } from '@shared/result';
 import {
   type FieldValidation,
   validateIntegerInRange,
   validatePattern,
   validateText,
-} from '@/shared/validation';
+} from '@shared/validation';
 import type { CardBrand, CardSummary } from './transaction';
 
 export interface PaymentDetails {

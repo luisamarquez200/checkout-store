@@ -1,10 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { CUSTOMER_REPOSITORY } from '@/modules/customers/customers.tokens';
-import { DELIVERY_REPOSITORY } from '@/modules/deliveries/deliveries.tokens';
-import { PRODUCT_REPOSITORY } from '@/modules/products/products.tokens';
-import { infrastructureError } from '@/shared/domain-error';
-import { err, ok } from '@/shared/result';
+import { CUSTOMER_REPOSITORY } from '@modules/customers/customers.tokens';
+import { DELIVERY_REPOSITORY } from '@modules/deliveries/deliveries.tokens';
+import { PRODUCT_REPOSITORY } from '@modules/products/products.tokens';
+import { infrastructureError } from '@shared/domain-error';
+import { err, ok } from '@shared/result';
 import { buildCustomer, mockCustomerRepository } from '@test/fixtures/customers';
 import { buildDelivery, mockDeliveryRepository } from '@test/fixtures/deliveries';
 import { buildProduct, mockProductRepository } from '@test/fixtures/products';

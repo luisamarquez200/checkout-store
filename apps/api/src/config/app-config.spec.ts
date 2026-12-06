@@ -1,4 +1,4 @@
-import { err } from '@/shared/result';
+import { err } from '@shared/result';
 import { loadConfig } from './app-config';
 
 const validEnv = {

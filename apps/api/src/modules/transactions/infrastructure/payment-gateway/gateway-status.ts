@@ -1,4 +1,4 @@
-import type { TransactionStatus } from '@/modules/transactions/domain/transaction';
+import type { TransactionStatus } from '@modules/transactions/domain/transaction';
 
 const KNOWN_STATUSES: readonly TransactionStatus[] = [
   'PENDING',

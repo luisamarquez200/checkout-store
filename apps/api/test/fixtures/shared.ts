@@ -1,5 +1,5 @@
-import type { Clock } from '@/shared/ports/clock.port';
-import type { IdGenerator } from '@/shared/ports/id-generator.port';
+import type { Clock } from '@shared/ports/clock.port';
+import type { IdGenerator } from '@shared/ports/id-generator.port';
 
 export const NOW = new Date('2026-03-01T12:00:00.000Z');
 

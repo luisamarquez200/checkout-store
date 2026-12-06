@@ -6,37 +6,34 @@ import {
   invalidInput,
   notFound,
   outOfStock,
-} from '@/shared/domain-error';
-import type { Clock } from '@/shared/ports/clock.port';
-import type { IdGenerator } from '@/shared/ports/id-generator.port';
-import { combine, err, ok, type Result } from '@/shared/result';
-import { toFieldValidation, validateIntegerInRange } from '@/shared/validation';
+} from '@shared/domain-error';
+import type { Clock } from '@shared/ports/clock.port';
+import type { IdGenerator } from '@shared/ports/id-generator.port';
+import { combine, err, ok, type Result } from '@shared/result';
+import { toFieldValidation, validateIntegerInRange } from '@shared/validation';
 import {
   type Customer,
   type CustomerData,
   createCustomer,
   validateCustomerData,
-} from '@/modules/customers/domain/customer';
-import type { CustomerRepositoryPort } from '@/modules/customers/domain/customer-repository.port';
-import {
-  type DeliveryAddress,
-  validateDeliveryAddress,
-} from '@/modules/deliveries/domain/delivery';
-import { hasStockFor, type Product } from '@/modules/products/domain/product';
-import type { ProductRepositoryPort } from '@/modules/products/domain/product-repository.port';
-import { calculateAmounts, type Fees } from '@/modules/transactions/domain/amounts';
-import type { PaymentGatewayPort } from '@/modules/transactions/domain/payment-gateway.port';
+} from '@modules/customers/domain/customer';
+import type { CustomerRepositoryPort } from '@modules/customers/domain/customer-repository.port';
+import { type DeliveryAddress, validateDeliveryAddress } from '@modules/deliveries/domain/delivery';
+import { hasStockFor, type Product } from '@modules/products/domain/product';
+import type { ProductRepositoryPort } from '@modules/products/domain/product-repository.port';
+import { calculateAmounts, type Fees } from '@modules/transactions/domain/amounts';
+import type { PaymentGatewayPort } from '@modules/transactions/domain/payment-gateway.port';
 import {
   type PaymentDetails,
   validatePaymentDetails,
-} from '@/modules/transactions/domain/payment-details';
-import type { ReferenceGenerator } from '@/modules/transactions/domain/reference-generator.port';
+} from '@modules/transactions/domain/payment-details';
+import type { ReferenceGenerator } from '@modules/transactions/domain/reference-generator.port';
 import {
   createPendingTransaction,
   isFinalStatus,
   type Transaction,
-} from '@/modules/transactions/domain/transaction';
-import type { TransactionRepositoryPort } from '@/modules/transactions/domain/transaction-repository.port';
+} from '@modules/transactions/domain/transaction';
+import type { TransactionRepositoryPort } from '@modules/transactions/domain/transaction-repository.port';
 import type { FinalizeTransactionUseCase } from './finalize-transaction.use-case';
 
 export interface CreateTransactionCommand {

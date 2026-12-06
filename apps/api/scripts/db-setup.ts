@@ -1,6 +1,6 @@
 import { CreateTableCommand, ListTablesCommand } from '@aws-sdk/client-dynamodb';
-import { createDynamoDocumentClient } from '@/shared/infrastructure/dynamodb/dynamodb.client';
-import { buildTableDefinitions, buildTableNames } from '@/shared/infrastructure/dynamodb/tables';
+import { createDynamoDocumentClient } from '@shared/infrastructure/dynamodb/dynamodb.client';
+import { buildTableDefinitions, buildTableNames } from '@shared/infrastructure/dynamodb/tables';
 import { readDynamoEnv } from './script-env';
 
 async function main(): Promise<void> {
