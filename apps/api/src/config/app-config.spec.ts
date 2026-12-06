@@ -20,6 +20,7 @@ describe('loadConfig', () => {
       ok: true,
       value: {
         port: 3000,
+        logLevel: 'info',
         corsOrigins: ['http://localhost:5173', 'https://shop.example.com'],
         fees: { baseFeeInCents: 500_000, deliveryFeeInCents: 800_000 },
         dynamo: { region: 'us-east-1', endpoint: undefined, tablePrefix: 'checkout-store-test' },
@@ -39,6 +40,7 @@ describe('loadConfig', () => {
     const result = loadConfig({
       ...validEnv,
       PORT: '4000',
+      LOG_LEVEL: 'warn',
       BASE_FEE_IN_CENTS: '100',
       DELIVERY_FEE_IN_CENTS: '200',
       DYNAMODB_ENDPOINT: 'http://localhost:8000',
@@ -49,6 +51,7 @@ describe('loadConfig', () => {
       ok: true,
       value: {
         port: 4000,
+        logLevel: 'warn',
         fees: { baseFeeInCents: 100, deliveryFeeInCents: 200 },
         dynamo: { endpoint: 'http://localhost:8000' },
         paymentGateway: { timeoutMs: 5000 },
@@ -59,6 +62,7 @@ describe('loadConfig', () => {
   it('reports every missing or invalid variable', () => {
     const result = loadConfig({
       PORT: 'abc',
+      LOG_LEVEL: 'loud',
       BASE_FEE_IN_CENTS: '-1',
       PAYMENT_GATEWAY_BASE_URL: 'not a url',
     });
@@ -66,6 +70,7 @@ describe('loadConfig', () => {
     expect(result).toEqual(
       err([
         'PORT must be a non-negative integer',
+        'LOG_LEVEL must be one of fatal, error, warn, info, debug, trace, silent',
         'CORS_ORIGIN is required',
         'BASE_FEE_IN_CENTS must be a non-negative integer',
         'AWS_REGION is required',

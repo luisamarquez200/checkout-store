@@ -14,7 +14,9 @@ async function bootstrap(): Promise<void> {
     process.exit(1);
   }
 
-  const app = configureApp(await NestFactory.create(AppModule.forRoot(config.value)));
+  const app = configureApp(
+    await NestFactory.create(AppModule.forRoot(config.value), { bufferLogs: true }),
+  );
   await app.listen(config.value.port);
 }
 

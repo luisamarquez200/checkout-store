@@ -7,6 +7,7 @@ import { DeliveriesModule } from './modules/deliveries/deliveries.module';
 import { ProductsModule } from './modules/products/products.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
 import { CoreModule } from './shared/infrastructure/core.module';
+import { createLoggerModule } from './shared/infrastructure/logging/logger.module';
 
 @Module({})
 export class AppModule {
@@ -15,6 +16,7 @@ export class AppModule {
       module: AppModule,
       imports: [
         CoreModule.forRoot(config),
+        createLoggerModule(config.logLevel),
         ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 100 }]),
         ProductsModule,
         CustomersModule,

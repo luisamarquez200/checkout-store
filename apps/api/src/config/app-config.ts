@@ -19,8 +19,12 @@ export interface PaymentGatewayConfig {
   timeoutMs: number;
 }
 
+export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
+export type LogLevel = (typeof LOG_LEVELS)[number];
+
 export interface AppConfig {
   port: number;
+  logLevel: LogLevel;
   corsOrigins: string[];
   fees: Fees;
   dynamo: DynamoConfig;
@@ -46,6 +50,12 @@ const integer = (env: Env, name: string, fallback: number): FieldValidation<numb
     : err([`${name} must be a non-negative integer`]);
 };
 
+const logLevel = (env: Env): FieldValidation<LogLevel> => {
+  const value = env.LOG_LEVEL?.trim() || 'info';
+  const level = LOG_LEVELS.find((candidate) => candidate === value);
+  return level ? ok(level) : err([`LOG_LEVEL must be one of ${LOG_LEVELS.join(', ')}`]);
+};
+
 const url = (env: Env, name: string): FieldValidation<string> => {
   const value = required(env, name);
   if (!value.ok) return value;
@@ -57,6 +67,7 @@ const url = (env: Env, name: string): FieldValidation<string> => {
 export const loadConfig = (env: Env): Result<AppConfig, string[]> => {
   const validated = combine([
     integer(env, 'PORT', 3000),
+    logLevel(env),
     required(env, 'CORS_ORIGIN'),
     integer(env, 'BASE_FEE_IN_CENTS', 500_000),
     integer(env, 'DELIVERY_FEE_IN_CENTS', 800_000),
@@ -74,6 +85,7 @@ export const loadConfig = (env: Env): Result<AppConfig, string[]> => {
 
   const [
     port,
+    level,
     corsOrigin,
     baseFeeInCents,
     deliveryFeeInCents,
@@ -90,6 +102,7 @@ export const loadConfig = (env: Env): Result<AppConfig, string[]> => {
 
   return ok({
     port,
+    logLevel: level,
     corsOrigins: corsOrigin.split(',').map((origin) => origin.trim()),
     fees: { baseFeeInCents, deliveryFeeInCents },
     dynamo: { region, endpoint, tablePrefix },

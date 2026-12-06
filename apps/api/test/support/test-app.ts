@@ -6,6 +6,7 @@ import type { AppConfig } from '../../src/config/app-config';
 
 export const TEST_CONFIG: AppConfig = {
   port: 0,
+  logLevel: 'silent',
   corsOrigins: ['http://localhost:5173'],
   fees: { baseFeeInCents: 500_000, deliveryFeeInCents: 800_000 },
   dynamo: { region: 'us-east-1', endpoint: 'http://localhost:8000', tablePrefix: 'test' },
