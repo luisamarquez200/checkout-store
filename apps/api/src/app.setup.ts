@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { APP_CONFIG, type AppConfig } from './config/app-config';
 import { HttpExceptionFilter } from './shared/infrastructure/http/http-exception.filter';
+import { setupSwagger } from './shared/infrastructure/http/swagger';
 import { createValidationPipe } from './shared/infrastructure/http/validation.pipe';
 
 export const API_PREFIX = 'api/v1';
@@ -21,5 +22,6 @@ export function configureApp(app: INestApplication): INestApplication {
   app.setGlobalPrefix(API_PREFIX);
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new HttpExceptionFilter());
+  setupSwagger(app);
   return app;
 }
