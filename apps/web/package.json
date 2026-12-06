@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:cov": "jest --coverage",
-    "lint:deps": "depcruise src test --config .dependency-cruiser.cjs"
+    "lint:deps": "depcruise src test --config .dependency-cruiser.cjs",
+    "images": "node scripts/generate-product-images.mjs"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
