@@ -1,0 +1,17 @@
+import path from 'node:path';
+
+export const PROJECT = 'checkout-store';
+export const STAGE = 'prod';
+export const TABLE_PREFIX = `${PROJECT}-${STAGE}`;
+
+/** SecureString parameters with the gateway keys, created out of band (never in templates). */
+export const SECRETS_PATH = `/${PROJECT}/${STAGE}`;
+
+export const PAYMENT_GATEWAY_BASE_URL = 'https://api-sandbox.co.uat.wompi.dev/v1';
+export const PAYMENT_GATEWAY_ORIGIN = new URL(PAYMENT_GATEWAY_BASE_URL).origin;
+
+export const FEES_IN_CENTS = { base: 500_000, delivery: 800_000 } as const;
+
+export const REPO_ROOT = path.resolve(__dirname, '..', '..');
+export const API_BUNDLE_ENTRY = path.join(REPO_ROOT, 'apps', 'api', 'dist', 'lambda.js');
+export const WEB_DIST = path.join(REPO_ROOT, 'apps', 'web', 'dist');
