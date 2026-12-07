@@ -20,7 +20,8 @@ const centsWithDefault = (fallback: number) =>
     .transform((value) => (value ? Number(value) : fallback));
 
 const envSchema = z.object({
-  VITE_API_URL: z.url(),
+  /** Absolute in local dev; `/api/v1` in AWS, where CloudFront serves web and API together. */
+  VITE_API_URL: z.union([z.url(), z.string().regex(/^\/[\w/-]*$/)]),
   VITE_PAYMENT_GATEWAY_BASE_URL: z.url(),
   VITE_PAYMENT_PUBLIC_KEY: z.string().regex(/^pub_/, 'must be a public key'),
   VITE_BASE_FEE_IN_CENTS: centsWithDefault(DEFAULT_BASE_FEE_IN_CENTS),

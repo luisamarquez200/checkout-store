@@ -32,6 +32,10 @@ describe('parseEnv', () => {
     });
   });
 
+  it('accepts a same-origin API path', () => {
+    expect(parseEnv({ ...valid, VITE_API_URL: '/api/v1' }).apiUrl).toBe('/api/v1');
+  });
+
   it('names every invalid variable', () => {
     expect(() =>
       parseEnv({

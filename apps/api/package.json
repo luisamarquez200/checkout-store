@@ -12,7 +12,8 @@
     "db:setup": "node --env-file-if-exists=.env --import tsx scripts/db-setup.ts",
     "seed": "node --env-file-if-exists=.env --import tsx scripts/seed.ts",
     "lint:deps": "depcruise src scripts test --config .dependency-cruiser.cjs",
-    "test:integration": "jest --testRegex \"\\.int-spec\\.ts$\" --testTimeout 120000 --runInBand"
+    "test:integration": "jest --testRegex \"\\.int-spec\\.ts$\" --testTimeout 120000 --runInBand",
+    "seed:missing": "node --env-file-if-exists=.env --import tsx scripts/seed.ts --only-missing"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.24",
