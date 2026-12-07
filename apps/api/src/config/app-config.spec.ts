@@ -73,12 +73,19 @@ describe('loadConfig', () => {
         expect.stringMatching(/^PORT /),
         'LOG_LEVEL must be one of fatal, error, warn, info, debug, trace, silent',
         'BASE_FEE_IN_CENTS must be a non-negative integer',
-        'CORS_ORIGIN is required',
         'PAYMENT_GATEWAY_BASE_URL must be a URL',
         'PAYMENT_GATEWAY_PRIVATE_KEY is required',
         'AWS_REGION is required',
       ]),
     );
+  });
+
+  it('allows no CORS origin when web and API share a domain', () => {
+    const { CORS_ORIGIN: _omitted, ...env } = VALID_ENV;
+
+    const result = loadConfig(env);
+
+    expect(result.ok && result.value.corsOrigins).toEqual([]);
   });
 
   it('requires the gateway base url', () => {

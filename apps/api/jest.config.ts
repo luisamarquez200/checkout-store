@@ -20,7 +20,7 @@ const config: Config = {
       { tsconfig: 'tsconfig.spec.json', diagnostics: { ignoreCodes: [151002] } },
     ],
   },
-  collectCoverageFrom: ['src/**/*.ts', '!src/main.ts', '!src/**/*.module.ts', '!src/**/index.ts'],
+  collectCoverageFrom: ['src/**/*.ts', '!src/main.ts', '!src/lambda.ts', '!src/**/*.module.ts', '!src/**/index.ts'],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'text-summary', 'lcov'],
   coverageThreshold: {
