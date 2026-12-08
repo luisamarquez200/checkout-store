@@ -1,0 +1,29 @@
+// Mirrors --breakpoint-* in tokens.css: custom properties cannot be used inside media queries.
+$small: 40rem;
+$tablet: 48rem;
+$desktop: 64rem;
+$large: 75rem;
+
+@mixin from-small {
+  @media (min-width: $small) {
+    @content;
+  }
+}
+
+@mixin from-tablet {
+  @media (min-width: $tablet) {
+    @content;
+  }
+}
+
+@mixin from-desktop {
+  @media (min-width: $desktop) {
+    @content;
+  }
+}
+
+@mixin from-large {
+  @media (min-width: $large) {
+    @content;
+  }
+}

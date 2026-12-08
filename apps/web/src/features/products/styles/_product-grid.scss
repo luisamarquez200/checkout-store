@@ -1,0 +1,17 @@
+@use '@/shared/styles/breakpoints' as bp;
+
+/* 1 column on phones, 2 from 640 px and 4 from 1200 px: 4 products always fill whole rows. */
+@mixin product-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+
+  @include bp.from-small {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  @include bp.from-large {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

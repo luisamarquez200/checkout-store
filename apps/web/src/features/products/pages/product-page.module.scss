@@ -1,0 +1,62 @@
+@use '@/shared/styles/breakpoints' as bp;
+@use '@/features/products/styles/product-grid' as grid;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.headingText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* 22 px on phones, 28 px from tablet up. */
+.title {
+  font-size: var(--font-size-page-title-sm);
+  line-height: var(--line-height-tight);
+}
+
+.subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.count {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+@include bp.from-tablet {
+  .heading {
+    flex-direction: row;
+    gap: var(--space-4);
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .title {
+    font-size: var(--font-size-page-title);
+  }
+}
+
+.feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.list {
+  @include grid.product-grid;
+}

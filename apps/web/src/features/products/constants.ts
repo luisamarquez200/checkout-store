@@ -1,0 +1,17 @@
+export const PRODUCTS_TEXT = {
+  title: 'Tecnología para tu día a día',
+  subtitle: 'Envío a todo Colombia · Paga con tarjeta de forma segura',
+  count: (total: number) => (total === 1 ? '1 producto' : `${String(total)} productos`),
+  loading: 'Cargando productos',
+  loadError: 'No pudimos cargar los productos. Revisa tu conexión e inténtalo de nuevo.',
+  retry: 'Reintentar',
+  empty: 'No hay productos disponibles por ahora.',
+  quantity: 'Cantidad',
+  decreaseQuantity: 'Quitar una unidad',
+  increaseQuantity: 'Agregar una unidad',
+  buy: 'Pagar con tarjeta',
+  buyAccessible: 'Pagar con tarjeta de crédito',
+  outOfStock: 'Agotado',
+  lowStock: (stock: number) => `¡Solo quedan ${stock}!`,
+  available: (stock: number) => `${stock} disponibles`,
+} as const;

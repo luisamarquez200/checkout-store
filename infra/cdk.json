@@ -1,0 +1,9 @@
+{
+  "app": "npx tsx lib/app.ts",
+  "watch": {
+    "include": ["lib/**"]
+  },
+  "context": {
+    "@aws-cdk/core:defaultCrossStackReferences": "strong"
+  }
+}

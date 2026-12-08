@@ -1,0 +1,66 @@
+@use '@/shared/styles/breakpoints';
+
+.backLayer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background-color: var(--color-overlay);
+
+  @include breakpoints.from-tablet {
+    align-items: center;
+    padding: var(--space-5);
+  }
+}
+
+.frontLayer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--modal-max-width);
+  max-height: 90dvh;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+  overflow-y: auto;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-lg);
+  animation: slide-up var(--duration-base) ease-out;
+
+  @include breakpoints.from-tablet {
+    padding-top: var(--space-5);
+    border-radius: var(--radius-lg);
+    animation-name: fade-in;
+  }
+}
+
+.handle {
+  align-self: center;
+  width: var(--space-6);
+  height: var(--space-1);
+  background-color: var(--color-border);
+  border-radius: var(--radius-full);
+
+  @include breakpoints.from-tablet {
+    display: none;
+  }
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

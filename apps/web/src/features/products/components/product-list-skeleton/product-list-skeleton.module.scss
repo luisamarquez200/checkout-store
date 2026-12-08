@@ -1,0 +1,10 @@
+@use '@/features/products/styles/product-grid' as grid;
+
+.list {
+  @include grid.product-grid;
+}
+
+.media {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}

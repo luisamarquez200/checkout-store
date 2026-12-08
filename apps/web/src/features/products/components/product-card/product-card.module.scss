@@ -1,0 +1,97 @@
+@use '@/shared/styles/breakpoints' as bp;
+
+.card {
+  gap: 0;
+  height: 100%;
+  overflow: hidden;
+  padding: 0;
+  transition:
+    box-shadow var(--duration-base) ease,
+    transform var(--duration-base) ease;
+
+  &:hover:not(.soldOut),
+  &:focus-within:not(.soldOut) {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(var(--hover-lift));
+  }
+}
+
+/* Square frame with the same light background for every photo; never cropped. */
+.media {
+  position: relative;
+  aspect-ratio: 1;
+  padding: var(--space-5);
+  background-color: var(--color-bg);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* Photos are on white: multiply blends that white into the frame background. */
+  mix-blend-mode: multiply;
+}
+
+.stock {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+
+  /* Four columns: narrower cards keep the buy button on one line. */
+  @include bp.from-large {
+    padding: var(--space-3);
+  }
+}
+
+.name {
+  font-size: var(--font-size-card-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Pushed to the bottom so price, quantity and button line up across cards. */
+.purchase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.priceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.soldOut .image {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.soldOut .name,
+.soldOut .description {
+  color: var(--color-text-muted);
+}

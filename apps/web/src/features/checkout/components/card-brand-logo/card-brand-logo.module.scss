@@ -1,0 +1,28 @@
+.logo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.visaBackground {
+  fill: var(--color-brand-visa);
+}
+
+.visaText {
+  fill: var(--color-on-primary);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: var(--font-weight-bold);
+}
+
+.mastercardBackground {
+  fill: var(--color-text);
+}
+
+.mastercardRed {
+  fill: var(--color-brand-mastercard-red);
+}
+
+.mastercardYellow {
+  fill: var(--color-brand-mastercard-yellow);
+  mix-blend-mode: hard-light;
+}

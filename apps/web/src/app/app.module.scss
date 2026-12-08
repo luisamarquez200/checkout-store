@@ -1,0 +1,123 @@
+@use '@/shared/styles/breakpoints' as bp;
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Header, progress and page content share one container. */
+.bar,
+.progress,
+.main {
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.bar {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+}
+
+.brand {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.logoMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border-radius: var(--radius-component);
+
+  svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+}
+
+/* Icon-only pill on phones; the accessible name comes from aria-label. */
+.secure {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+  border-radius: var(--radius-full);
+}
+
+.shield {
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.secureText {
+  display: none;
+}
+
+.progress {
+  padding-top: var(--space-3);
+
+  &:empty {
+    display: none;
+  }
+
+  /* The steps read better at form width than stretched over the whole page. */
+  > * {
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+  }
+}
+
+.main {
+  flex: 1;
+  padding-block: var(--space-4) var(--space-6);
+}
+
+.narrow {
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+}
+
+@include bp.from-small {
+  .secure {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .secureText {
+    display: inline;
+  }
+}
+
+@include bp.from-tablet {
+  .bar,
+  .progress,
+  .main {
+    padding-inline: var(--space-5);
+  }
+}

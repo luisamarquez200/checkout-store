@@ -27,7 +27,7 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 
-# Local AI assistant files (not part of the deliverable)
+# Local workspace notes (not part of the deliverable)
 CLAUDE.md
 PROMPT_INICIAL.md
 .claude/
