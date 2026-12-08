@@ -6,6 +6,7 @@
   --color-surface-muted: #eef0f4;
   --color-text: #15171c;
   --color-text-muted: #5b6270;
+  --color-text-disabled: #7a8190;
   --color-border: #d6dae1;
   --color-primary: #3b2fd1;
   --color-primary-hover: #2f25ad;
@@ -64,6 +65,7 @@
   --content-max-width: 30rem;
   --page-max-width: 70rem;
   --product-image-max-height: 15rem;
+  --thumbnail-size: 4rem;
   --modal-max-width: 32rem;
 
   /* Motion */

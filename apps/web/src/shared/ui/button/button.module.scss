@@ -15,7 +15,17 @@
 
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.6;
+  }
+
+  /* A loading button is disabled too, but keeps its colours while it works. */
+  &:disabled:not([aria-busy='true']) {
+    color: var(--color-text-disabled);
+    background-color: var(--color-surface-muted);
+    border-color: var(--color-border);
+  }
+
+  &[aria-busy='true'] {
+    cursor: progress;
   }
 }
 

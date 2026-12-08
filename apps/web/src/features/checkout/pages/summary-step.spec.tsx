@@ -45,10 +45,22 @@ describe('SummaryStep', () => {
     renderStep();
 
     expect(await screen.findByRole('dialog', { name: 'Resumen de tu compra' })).toBeInTheDocument();
-    expect(screen.getByText('Reloj · Producto × 2')).toBeInTheDocument();
+    expect(screen.getByText('Reloj × 2')).toBeInTheDocument();
     expect(payButton()).toHaveTextContent(/213\.000/);
     expect(screen.getByText('VISA terminada en 4242')).toBeInTheDocument();
     expect(screen.getByText(/Calle 10 # 20-30/)).toBeInTheDocument();
+  });
+
+  it('explains why paying is disabled until both consents are given', async () => {
+    const user = userEvent.setup();
+    renderStep();
+
+    await user.click(await screen.findByRole('checkbox', { name: /términos y condiciones/ }));
+    expect(payButton()).toHaveAccessibleDescription('Acepta los términos para continuar');
+
+    await user.click(screen.getByRole('checkbox', { name: /datos personales/ }));
+    expect(payButton()).not.toHaveAccessibleDescription();
+    expect(screen.queryByText('Acepta los términos para continuar')).not.toBeInTheDocument();
   });
 
   it('pays only after both consents are given', async () => {

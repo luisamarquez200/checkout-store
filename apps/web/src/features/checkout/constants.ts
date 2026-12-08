@@ -34,7 +34,7 @@ export const CHECKOUT_TEXT = {
   },
   summary: {
     title: 'Resumen de tu compra',
-    product: (quantity: number) => `Producto × ${quantity}`,
+    product: (name: string, quantity: number) => `${name} × ${quantity}`,
     baseFee: 'Tarifa base',
     deliveryFee: 'Envío',
     total: 'Total',
@@ -49,6 +49,7 @@ export const CHECKOUT_TEXT = {
     acceptanceError: 'No pudimos cargar las condiciones de pago.',
     retry: 'Reintentar',
     pay: (total: string) => `Pagar ${total}`,
+    consentRequired: 'Acepta los términos para continuar',
     edit: 'Editar pago',
     newTab: '(se abre en otra pestaña)',
   },
