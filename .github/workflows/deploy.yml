@@ -41,6 +41,8 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
       - name: CDK deploy
         working-directory: infra
+        env:
+          PAYMENT_GATEWAY_BASE_URL: ${{ vars.PAYMENT_GATEWAY_BASE_URL }}
         run: >-
           npx cdk deploy CheckoutStore-Data CheckoutStore-App CheckoutStore-Budget
           --require-approval never -c budgetEmail="${{ vars.BUDGET_EMAIL }}"

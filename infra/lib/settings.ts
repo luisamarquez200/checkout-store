@@ -7,8 +7,17 @@ export const TABLE_PREFIX = `${PROJECT}-${STAGE}`;
 /** SecureString parameters with the gateway keys, created out of band (never in templates). */
 export const SECRETS_PATH = `/${PROJECT}/${STAGE}`;
 
-export const PAYMENT_GATEWAY_BASE_URL = 'https://api-sandbox.co.uat.wompi.dev/v1';
-export const PAYMENT_GATEWAY_ORIGIN = new URL(PAYMENT_GATEWAY_BASE_URL).origin;
+/**
+ * Sandbox URL of the payment gateway, from the environment (the deploy workflow takes it from a
+ * GitHub repository variable). Only https URLs are accepted: the browser calls it to tokenize.
+ */
+export const readPaymentGatewayBaseUrl = (env: NodeJS.ProcessEnv = process.env): URL => {
+  const value = env.PAYMENT_GATEWAY_BASE_URL;
+  if (!value) throw new Error('PAYMENT_GATEWAY_BASE_URL is required to synthesize the stacks');
+  const url = new URL(value);
+  if (url.protocol !== 'https:') throw new Error('PAYMENT_GATEWAY_BASE_URL must use https');
+  return url;
+};
 
 export const FEES_IN_CENTS = { base: 500_000, delivery: 800_000 } as const;
 

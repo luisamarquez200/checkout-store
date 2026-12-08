@@ -305,7 +305,7 @@ Decisiones:
 - **Headers de seguridad** con una Response Headers Policy: HSTS con preload, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y una CSP estricta. Su `connect-src` incluye el sandbox de la pasarela porque el navegador tokeniza la tarjeta directo con ella.
 - **Secretos en SSM.** Las llaves de la pasarela son parámetros `SecureString` en `/checkout-store/prod/*`. Se crean fuera de CloudFormation, así que nunca aparecen en plantillas, y la Lambda los lee al arrancar.
 - **IAM de mínimo privilegio.** La Lambda solo puede leer y escribir sus 4 tablas, leer su ruta de SSM y descifrar con KMS solo a través de SSM. El rol de GitHub solo puede asumir los roles del bootstrap de CDK y crear productos.
-- **Caché de la SPA.** Los bundles de Vite llevan hash en el nombre y se sirven con `max-age` de un año e `immutable`. `index.html` y las imágenes van con `no-cache` y se revalidan por ETag, así cada despliegue se ve al instante sin perder la caché de los bundles.
+- **Caché de la SPA.** Los bundles de Vite llevan hash en el nombre y se sirven con `max-age` de un año e `immutable`. Las fotos de `/images/*` van con `max-age=86400` (un día), porque conservan su nombre si se reemplazan. `index.html` y el resto van con `no-cache` y se revalidan por ETag. Así cada despliegue se ve al instante sin perder la caché de los bundles.
 - **Mozilla Observatory: A+ (115/100, 12 de 12 pruebas).** Además de los headers anteriores, la SPA envía `Cross-Origin-Opener-Policy` y `Cross-Origin-Resource-Policy: same-origin`.
 - **El seed del despliegue no reinicia el stock.** `seed:missing` solo crea los productos que no existen.
 
@@ -316,6 +316,7 @@ export AWS_PROFILE=<perfil>
 npm run build -w @checkout-store/api
 VITE_API_URL=/api/v1 npm run build -w @checkout-store/web        # usa apps/web/.env para la llave pública
 cd infra && npx cdk bootstrap                                      # una sola vez por cuenta y región
+export PAYMENT_GATEWAY_BASE_URL=<url del sandbox>                  # la misma de apps/api/.env
 npx cdk deploy --all -c budgetEmail=<correo>
 cd .. && AWS_REGION=us-east-2 DYNAMODB_ENDPOINT= DYNAMODB_TABLE_PREFIX=checkout-store-prod \
   npm run seed:missing -w @checkout-store/api
@@ -327,12 +328,12 @@ Las llaves de la pasarela se cargan una vez como `SecureString` en `/checkout-st
 
 `.github/workflows/deploy.yml` corre en cada push a `main` y también a mano. Hace lint, tests con cobertura, build, `cdk deploy` y `seed:missing`. No guarda access keys: asume el rol `checkout-store-github-deploy` por OIDC, y ese rol solo lo puede asumir este repositorio desde `main`. El repositorio usa los _immutable subjects_ de GitHub, así que el `sub` del token lleva los IDs numéricos (`repo:luisamarquez200@21030183/checkout-store@1485167197:ref:refs/heads/main`): un repositorio renombrado o recreado con el mismo nombre no puede asumir el rol. Se consultan con `gh api repos/<owner>/<repo>/actions/oidc/customization/sub`. Necesita estas variables de repositorio (no son secretos):
 
-| Variable                     | Valor                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------- |
-| `AWS_DEPLOY_ROLE_ARN`        | ARN del rol (salida `DeployRoleArn` del stack `CheckoutStore-GithubOidc`) |
-| `PAYMENT_GATEWAY_BASE_URL`   | URL del sandbox                                                           |
-| `PAYMENT_GATEWAY_PUBLIC_KEY` | Llave **pública** de la pasarela                                          |
-| `BUDGET_EMAIL`               | Correo de la alerta de presupuesto                                        |
+| Variable                     | Valor                                                                                  |
+| ---------------------------- | -------------------------------------------------------------------------------------- |
+| `AWS_DEPLOY_ROLE_ARN`        | ARN del rol (salida `DeployRoleArn` del stack `CheckoutStore-GithubOidc`)              |
+| `PAYMENT_GATEWAY_BASE_URL`   | URL del sandbox. La usan el build del front y CDK (Lambda y CSP); no está en el código |
+| `PAYMENT_GATEWAY_PUBLIC_KEY` | Llave **pública** de la pasarela                                                       |
+| `BUDGET_EMAIL`               | Correo de la alerta de presupuesto                                                     |
 
 ## Créditos de imágenes
 
