@@ -2,6 +2,16 @@
 
 Tienda móvil que muestra un producto con su stock, cobra con tarjeta de crédito a través de una pasarela de pagos (modo sandbox) y actualiza la transacción, la entrega y el stock según el resultado del pago.
 
+**Demo:** https://dkzma7qhruc37.cloudfront.net · API en [`/api/v1`](https://dkzma7qhruc37.cloudfront.net/api/v1/products) · Swagger en [`/api/docs`](https://dkzma7qhruc37.cloudfront.net/api/docs)
+
+Para probar el pago se usan las tarjetas de prueba del sandbox: `4242 4242 4242 4242` (aprobada) o `4111 1111 1111 1111` (rechazada), con cualquier fecha futura y cualquier CVC de 3 dígitos.
+
+| Documento                                         | Contenido                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------- |
+| [Checklist e2e](docs/e2e/README.md)               | Escenarios probados a mano en el navegador, con capturas      |
+| [Colección Postman](docs/)                        | Colección y environments local y AWS                          |
+| [Limitaciones conocidas](#limitaciones-conocidas) | Lo que no resuelve esta versión y cómo se haría en producción |
+
 ## Stack
 
 | Capa          | Tecnología                                                      |
@@ -21,7 +31,7 @@ apps/
   api/      API NestJS
   web/      SPA React
 infra/      AWS CDK
-docs/       diagramas, colección Postman, capturas de cobertura
+docs/       colección y environments de Postman, checklist e2e con capturas
 .github/    workflows de CI/CD
 ```
 
@@ -56,7 +66,7 @@ npm run dev -w @checkout-store/web
 
 En `apps/api/.env` van la URL del sandbox de la pasarela y sus llaves (privada, pública, secreto de integridad y secreto de eventos). La API valida la configuración al arrancar y no levanta si falta alguna variable.
 
-Para recibir el webhook en local, la pasarela necesita una URL pública: se puede exponer la API con un túnel (por ejemplo `ngrok http 3000`) y registrar `https://<túnel>/api/v1/webhooks/payments` como URL de eventos del sandbox. Sin webhook, el estado se resuelve igual por polling (`GET /transactions/:id`).
+El estado final del pago se resuelve por polling (`GET /transactions/:id`). El webhook (`POST /webhooks/payments`) está implementado, pero no se registra ninguna URL de eventos en el panel del sandbox porque la cuenta es compartida: se prueba con eventos firmados simulados en los tests de integración.
 
 ## Scripts principales
 
@@ -228,12 +238,14 @@ Todos los errores tienen la forma `{ statusCode, error, message }`. Los DTOs rec
 
 | Paquete | Statements | Branches | Functions | Lines   |
 | ------- | ---------- | -------- | --------- | ------- |
-| api     | 99.56 %    | 98.64 %  | 99.52 %   | 99.79 % |
+| api     | 99.58 %    | 98.73 %  | 99.54 %   | 99.8 %  |
 | web     | 99.9 %     | 97.62 %  | 99.59 %   | 99.88 % |
 
-API: 296 tests (dominio, casos de uso con fakes en memoria, adaptadores con mocks de DynamoDB y HTTP, y e2e ligeros con Nest real). Las ramas sin cubrir son comprobaciones defensivas inalcanzables (transiciones ya garantizadas y el `assertNever` del mapeo de errores).
+El umbral de 80 % está configurado en `coverageThreshold` de ambos paquetes, así que CI y el despliegue fallan por debajo.
 
-Web: 221 tests (dominio puro, slices y thunks con fakes, componentes y páginas con React Testing Library por rol y texto, el flujo completo de compra en `app.spec.tsx` y la recuperación tras recargar).
+API: 310 tests (dominio, casos de uso con fakes en memoria, adaptadores con mocks de DynamoDB y HTTP, y e2e ligeros con Nest real). Las ramas sin cubrir son comprobaciones defensivas inalcanzables (transiciones ya garantizadas y el `assertNever` del mapeo de errores).
+
+Web: 222 tests (dominio puro, slices y thunks con fakes, componentes y páginas con React Testing Library por rol y texto, el flujo completo de compra en `app.spec.tsx` y la recuperación tras recargar).
 
 ### Pruebas de integración (solo local)
 
@@ -250,8 +262,6 @@ Web: 221 tests (dominio puro, slices y thunks con fakes, componentes y páginas 
 | Webhook con firma inválida               | 400 sin procesar el evento                            |
 
 El webhook se prueba con eventos firmados simulados: la cuenta del sandbox es compartida y no se registran URLs de eventos en su panel. El checklist manual del navegador está en [`docs/e2e/`](docs/e2e/README.md).
-
-_Se actualiza al cerrar cada fase._
 
 ## Despliegue
 
@@ -285,6 +295,8 @@ Decisiones:
 - **Headers de seguridad** con una Response Headers Policy: HSTS con preload, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y una CSP estricta. Su `connect-src` incluye el sandbox de la pasarela porque el navegador tokeniza la tarjeta directo con ella.
 - **Secretos en SSM.** Las llaves de la pasarela son parámetros `SecureString` en `/checkout-store/prod/*`. Se crean fuera de CloudFormation, así que nunca aparecen en plantillas, y la Lambda los lee al arrancar.
 - **IAM de mínimo privilegio.** La Lambda solo puede leer y escribir sus 4 tablas, leer su ruta de SSM y descifrar con KMS solo a través de SSM. El rol de GitHub solo puede asumir los roles del bootstrap de CDK y crear productos.
+- **Caché de la SPA.** Los bundles de Vite llevan hash en el nombre y se sirven con `max-age` de un año e `immutable`. `index.html` y las imágenes van con `no-cache` y se revalidan por ETag, así cada despliegue se ve al instante sin perder la caché de los bundles.
+- **Mozilla Observatory: A+ (115/100, 12 de 12 pruebas).** Además de los headers anteriores, la SPA envía `Cross-Origin-Opener-Policy` y `Cross-Origin-Resource-Policy: same-origin`.
 - **El seed del despliegue no reinicia el stock.** `seed:missing` solo crea los productos que no existen.
 
 ### Despliegue manual (desde la máquina local)
