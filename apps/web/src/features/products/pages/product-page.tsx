@@ -22,9 +22,17 @@ export function ProductPage({ onBuy }: ProductPageProps) {
 
   return (
     <section className={styles.page} aria-labelledby="products-title">
-      <h1 id="products-title" className={styles.title}>
-        {PRODUCTS_TEXT.title}
-      </h1>
+      <header className={styles.heading}>
+        <div className={styles.headingText}>
+          <h1 id="products-title" className={styles.title}>
+            {PRODUCTS_TEXT.title}
+          </h1>
+          <p className={styles.subtitle}>{PRODUCTS_TEXT.subtitle}</p>
+        </div>
+        {products.length > 0 && (
+          <p className={styles.count}>{PRODUCTS_TEXT.count(products.length)}</p>
+        )}
+      </header>
       {isLoading && <ProductListSkeleton label={PRODUCTS_TEXT.loading} />}
       {hasFailed && (
         <div className={styles.feedback}>

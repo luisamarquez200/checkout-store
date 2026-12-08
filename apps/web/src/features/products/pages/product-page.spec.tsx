@@ -21,11 +21,29 @@ describe('ProductPage', () => {
     expect(await screen.findByRole('article', { name: 'Reloj' })).toBeInTheDocument();
   });
 
+  it('introduces the catalog and counts its products', async () => {
+    renderPage(new FakeProductsApi([aProduct().build(), aProduct().withId('p-2').build()]));
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Tecnología para tu día a día' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Envío a todo Colombia · Paga con tarjeta de forma segura'),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('2 productos')).toBeInTheDocument();
+  });
+
+  it('counts a single product in singular', async () => {
+    renderPage(new FakeProductsApi([aProduct().build()]));
+
+    expect(await screen.findByText('1 producto')).toBeInTheDocument();
+  });
+
   it('buys the chosen quantity of a product', async () => {
     const user = userEvent.setup();
     const { onBuy } = renderPage(new FakeProductsApi([aProduct().withStock(5).build()]));
 
-    await user.selectOptions(await screen.findByRole('combobox', { name: 'Cantidad' }), '2');
+    await user.click(await screen.findByRole('button', { name: 'Agregar una unidad' }));
     await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta de crédito' }));
 
     expect(onBuy).toHaveBeenCalledWith({ productId: PRODUCT_ID, quantity: 2 });

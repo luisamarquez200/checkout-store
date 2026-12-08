@@ -1,3 +1,5 @@
+@use '@/shared/styles/breakpoints' as bp;
+
 .card {
   gap: 0;
   height: 100%;
@@ -14,20 +16,21 @@
   }
 }
 
+/* Square frame with the same light background for every photo; never cropped. */
 .media {
   position: relative;
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-surface-muted);
+  aspect-ratio: 1;
+  padding: var(--space-5);
+  background-color: var(--color-bg);
 }
 
 .image {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: var(--product-image-max-height);
-  aspect-ratio: 1;
-  /* Photos are on white: show the whole product and let the white card fill the sides. */
+  height: 100%;
   object-fit: contain;
+  /* Photos are on white: multiply blends that white into the frame background. */
+  mix-blend-mode: multiply;
 }
 
 .stock {
@@ -42,6 +45,11 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
+
+  /* Four columns: narrower cards keep the buy button on one line. */
+  @include bp.from-large {
+    padding: var(--space-3);
+  }
 }
 
 .name {
@@ -61,12 +69,21 @@
   line-clamp: 2;
 }
 
-.actions {
+/* Pushed to the bottom so price, quantity and button line up across cards. */
+.purchase {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   margin-top: auto;
   padding-top: var(--space-2);
+}
+
+.priceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
 }
 
 .soldOut .image {

@@ -3,13 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { aProduct } from '@test/builders/product.builder';
 import { ProductCard } from './product-card';
 
-const renderCard = (stock: number, priority = false) => {
+const renderCard = (stock: number, priority = false, quantity = 1) => {
   const onQuantityChange = jest.fn<undefined, [number]>();
   const onBuy = jest.fn<undefined, []>();
   render(
     <ProductCard
       product={aProduct().withName('Parlante').withPriceInCents(9_990_000).withStock(stock).build()}
-      quantity={1}
+      quantity={quantity}
       onQuantityChange={onQuantityChange}
       onBuy={onBuy}
       priority={priority}
@@ -31,14 +31,20 @@ describe('ProductCard', () => {
     renderCard(2);
 
     expect(screen.getByText('¡Solo quedan 2!')).toBeInTheDocument();
-    expect(screen.getAllByRole('option')).toHaveLength(2);
+  });
+
+  it('does not let the quantity go past the stock', () => {
+    renderCard(2, false, 2);
+
+    expect(screen.getByRole('button', { name: 'Agregar una unidad' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Quitar una unidad' })).toBeEnabled();
   });
 
   it('cannot be bought when out of stock', () => {
     renderCard(0);
 
     expect(screen.getByText('Agotado')).toBeInTheDocument();
-    expect(screen.queryByRole('combobox', { name: 'Cantidad' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Cantidad' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pagar con tarjeta de crédito' })).toBeDisabled();
   });
 
@@ -46,10 +52,10 @@ describe('ProductCard', () => {
     const user = userEvent.setup();
     const { onQuantityChange, onBuy } = renderCard(8);
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Cantidad' }), '3');
+    await user.click(screen.getByRole('button', { name: 'Agregar una unidad' }));
     await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta de crédito' }));
 
-    expect(onQuantityChange).toHaveBeenCalledWith(3);
+    expect(onQuantityChange).toHaveBeenCalledWith(2);
     expect(onBuy).toHaveBeenCalledTimes(1);
   });
 
