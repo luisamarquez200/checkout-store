@@ -159,7 +159,7 @@ SPA organizada **por features**, con separación estricta entre presentación, l
 apps/web/src/
   app/                  store (createAppStore), hooks tipados, servicios, persistencia de sesión y shell
   shared/
-    ui/                 componentes genéricos y accesibles: Button, TextField, Select, Checkbox, Modal,
+    ui/                 componentes genéricos y accesibles: Button, TextField, QuantityStepper, Checkbox, Modal,
                         Backdrop, Card, PriceTag, Badge, Stepper, Spinner, Skeleton, Alert
     styles/             tokens.css (único lugar con colores y medidas), reset, breakpoints, globals
     lib/                http-client (timeout + Zod), safe-storage, format-currency, result
@@ -190,7 +190,7 @@ apps/web/src/
 
 **Resiliencia:** un listener del store guarda en `localStorage` (vía `safe-storage`) el paso, el producto elegido, los datos de entrega y la última transacción. Al recargar, la sesión se valida con Zod y se retoma: si estaba en el resumen vuelve al formulario de pago (el token no se guarda), y si la transacción sigue `PENDING` continúa el polling (cada 3 s, hasta 20 intentos, luego un botón para consultar de nuevo). Al terminar la compra la sesión se borra.
 
-**Catálogo:** grilla de 1 columna en móvil, 2 en tablet y 3 en escritorio, en un contenedor de máximo 1120 px. Las tarjetas son blancas con sombra suave y un único color de acento. Muestran la foto (máximo 240 px de alto), el nombre, la descripción cortada a 2 líneas, el precio, la cantidad y el botón de pago. El badge de stock se pone ámbar con 3 unidades o menos, y la tarjeta agotada queda en gris con el botón deshabilitado. El stepper aparece solo en los pasos 2 a 4. El resumen es un bottom sheet en móvil y un diálogo centrado desde 768 px, y el resultado repite el producto, la cantidad y la dirección de entrega.
+**Catálogo:** un header fijo de 64 px muestra la marca y el indicador «Pago 100 % seguro», que en móvil queda solo como ícono con `aria-label`. Debajo van el título, el subtítulo y el conteo de productos. La grilla tiene 1 columna en móvil, 2 desde 640 px y 4 desde 1200 px, así ninguna tarjeta queda sola en la última fila. Header, título y grilla comparten un contenedor de máximo 1120 px. Cada tarjeta es una columna flex. La foto va en un marco cuadrado con `object-fit: contain`, así nunca se recorta. La descripción se corta a 2 líneas, y el bloque de compra queda alineado abajo: precio y `QuantityStepper` (− cantidad +) en la misma fila, y luego el botón «Pagar con tarjeta» con ícono. El stepper de cantidad se deshabilita en 1 y en el stock disponible, y anuncia el cambio con `aria-live`. El badge de stock se pone ámbar con 3 unidades o menos, y la tarjeta agotada queda en gris con el botón deshabilitado. El indicador de pasos aparece solo en los pasos 2 a 4. El resumen es un bottom sheet en móvil y un diálogo centrado desde 768 px. El resultado repite el producto, la cantidad y la dirección de entrega.
 
 **Otros detalles:** doble clic protegido (el botón queda en `loading` y el thunk ignora un segundo pago en curso); errores de validación al salir del campo o al enviar, enlazados con `aria-describedby`; foco atrapado en modal y backdrop; el foco pasa al título del resultado; imágenes WebP con `width`/`height`, la principal con `fetchpriority="high"` y el resto `loading="lazy"`.
 
