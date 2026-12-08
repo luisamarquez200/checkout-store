@@ -2,12 +2,13 @@ import { App, Tags } from 'aws-cdk-lib';
 import { AppStack } from './app-stack';
 import { BudgetStack } from './budget-stack';
 import { DataStack } from './data-stack';
-import { PROJECT } from './settings';
+import { GithubOidcStack } from './github-oidc-stack';
+import { DEPLOY_REGION, PROJECT } from './settings';
 
 const DEFAULT_BUDGET_USD = 5;
 
 const app = new App();
-const env = { account: process.env.CDK_DEFAULT_ACCOUNT, region: 'us-east-1' };
+const env = { account: process.env.CDK_DEFAULT_ACCOUNT, region: DEPLOY_REGION };
 
 const data = new DataStack(app, 'CheckoutStore-Data', { env });
 new AppStack(app, 'CheckoutStore-App', { env, tables: data.tables });
@@ -20,6 +21,12 @@ if (typeof budgetEmail === 'string' && budgetEmail.includes('@')) {
     monthlyLimitUsd: Number(app.node.tryGetContext('budgetUsd') ?? DEFAULT_BUDGET_USD),
   });
 }
+
+new GithubOidcStack(app, 'CheckoutStore-GithubOidc', {
+  env,
+  repository: 'luisamarquez200/checkout-store',
+  branch: 'main',
+});
 
 Tags.of(app).add('project', PROJECT);
 app.synth();
