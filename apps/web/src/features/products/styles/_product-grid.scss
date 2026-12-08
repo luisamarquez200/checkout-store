@@ -1,0 +1,17 @@
+@use '@/shared/styles/breakpoints' as bp;
+
+/* One column on phones, two on tablets and three on desktop (four would wrap the buy button). */
+@mixin product-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+
+  @include bp.from-tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  @include bp.from-desktop {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

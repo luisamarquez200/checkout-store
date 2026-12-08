@@ -8,14 +8,16 @@ export interface ProductListSkeletonProps {
   label: string;
 }
 
-export function ProductListSkeleton({ count = 2, label }: ProductListSkeletonProps) {
+export function ProductListSkeleton({ count = 4, label }: ProductListSkeletonProps) {
   const placeholders = Array.from({ length: count }, (_, index) => index);
 
   return (
     <div className={styles.list} role="status" aria-label={label}>
       {placeholders.map((index) => (
         <Card key={index}>
-          <Skeleton shape="image" />
+          <div className={styles.media}>
+            <Skeleton shape="image" />
+          </div>
           <Skeleton />
           <Skeleton />
           <Skeleton shape="block" />

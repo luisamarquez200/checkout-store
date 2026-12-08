@@ -39,7 +39,7 @@ describe('ProductCard', () => {
 
     expect(screen.getByText('Agotado')).toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Cantidad' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Pagar con tarjeta' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pagar con tarjeta de crédito' })).toBeDisabled();
   });
 
   it('reports the chosen quantity and the purchase', async () => {
@@ -47,7 +47,7 @@ describe('ProductCard', () => {
     const { onQuantityChange, onBuy } = renderCard(8);
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Cantidad' }), '3');
-    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta' }));
+    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta de crédito' }));
 
     expect(onQuantityChange).toHaveBeenCalledWith(3);
     expect(onBuy).toHaveBeenCalledTimes(1);
@@ -60,6 +60,6 @@ describe('ProductCard', () => {
     const [main, other] = screen.getAllByRole('presentation');
     expect(main).toHaveAttribute('loading', 'eager');
     expect(other).toHaveAttribute('loading', 'lazy');
-    expect(other).toHaveAttribute('width', '640');
+    expect(other).toHaveAttribute('width', '600');
   });
 });

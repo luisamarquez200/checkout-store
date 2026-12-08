@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { cx } from '@/shared/lib/class-names';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { PriceTag } from '@/shared/ui/price-tag';
@@ -9,7 +10,8 @@ import { purchasableQuantities } from '@/features/products/domain/stock-level';
 import { StockBadge } from './stock-badge';
 import styles from './product-card.module.scss';
 
-export const PRODUCT_IMAGE_SIZE = 640;
+/** Product photos are 600 × 600 WebP files. */
+export const PRODUCT_IMAGE_SIZE = 600;
 
 export interface ProductCardProps {
   product: Product;
@@ -35,39 +37,47 @@ export function ProductCard({
   const isAvailable = options.length > 0;
 
   return (
-    <Card as="article" className={styles.card} aria-labelledby={titleId}>
-      <img
-        className={styles.image}
-        src={product.imageUrl}
-        alt=""
-        width={PRODUCT_IMAGE_SIZE}
-        height={PRODUCT_IMAGE_SIZE}
-        loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : 'auto'}
-        decoding="async"
-      />
-      <div className={styles.body}>
-        <div className={styles.heading}>
-          <h2 id={titleId} className={styles.name}>
-            {product.name}
-          </h2>
+    <Card
+      as="article"
+      className={cx(styles.card, !isAvailable && styles.soldOut)}
+      aria-labelledby={titleId}
+    >
+      <div className={styles.media}>
+        <img
+          className={styles.image}
+          src={product.imageUrl}
+          alt=""
+          width={PRODUCT_IMAGE_SIZE}
+          height={PRODUCT_IMAGE_SIZE}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          decoding="async"
+        />
+        <span className={styles.stock}>
           <StockBadge stock={product.stock} />
-        </div>
+        </span>
+      </div>
+      <div className={styles.body}>
+        <h2 id={titleId} className={styles.name}>
+          {product.name}
+        </h2>
         <p className={styles.description}>{product.description}</p>
         <PriceTag amountInCents={product.priceInCents} currency={product.currency} size="lg" />
-        {isAvailable && (
-          <Select
-            label={PRODUCTS_TEXT.quantity}
-            options={options}
-            value={String(quantity)}
-            onChange={(event) => {
-              onQuantityChange(Number(event.target.value));
-            }}
-          />
-        )}
-        <Button fullWidth disabled={!isAvailable} onClick={onBuy}>
-          {PRODUCTS_TEXT.buy}
-        </Button>
+        <div className={styles.actions}>
+          {isAvailable && (
+            <Select
+              label={PRODUCTS_TEXT.quantity}
+              options={options}
+              value={String(quantity)}
+              onChange={(event) => {
+                onQuantityChange(Number(event.target.value));
+              }}
+            />
+          )}
+          <Button fullWidth disabled={!isAvailable} onClick={onBuy}>
+            {PRODUCTS_TEXT.buy}
+          </Button>
+        </div>
       </div>
     </Card>
   );

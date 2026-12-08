@@ -5,7 +5,7 @@ export const PRODUCTS_TEXT = {
   retry: 'Reintentar',
   empty: 'No hay productos disponibles por ahora.',
   quantity: 'Cantidad',
-  buy: 'Pagar con tarjeta',
+  buy: 'Pagar con tarjeta de crédito',
   outOfStock: 'Agotado',
   lowStock: (stock: number) => `¡Solo quedan ${stock}!`,
   available: (stock: number) => `${stock} disponibles`,
