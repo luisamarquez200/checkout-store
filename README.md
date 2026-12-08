@@ -128,7 +128,7 @@ Los casos de uso no lanzan excepciones por errores de negocio: devuelven `Promis
 | `GetCustomer`                 | Datos del cliente (nunca se guardan datos de tarjeta).                                                                                                                                                              |
 | `GetDelivery`                 | Estado de la entrega.                                                                                                                                                                                               |
 | `CreateTransaction`           | Valida la entrada, verifica producto y stock, crea o reutiliza el cliente por email, **calcula los montos en el backend**, guarda la transacción `PENDING` y cobra en la pasarela.                                  |
-| `GetTransactionStatus`        | Si la transacción sigue `PENDING`, consulta la pasarela y la finaliza si cambió.                                                                                                                                    |
+| `GetTransactionStatus`        | Si la transacción sigue `PENDING`, consulta la pasarela y la finaliza si cambió. Si no tiene id externo (la pasarela no respondió al crearla), busca el pago por referencia.                                        |
 | `ProcessPaymentEvent`         | Procesa el evento del webhook (con la firma ya verificada): busca por referencia, valida monto y moneda, y finaliza.                                                                                                |
 | `FinalizeTransaction`         | Transición condicional `PENDING` → estado final. Solo quien gana esa transición cumple la orden (stock + entrega en una sola escritura atómica), así polling y webhook pueden llegar ambos sin descontar dos veces. |
 
@@ -138,7 +138,7 @@ Los casos de uso no lanzan excepciones por errores de negocio: devuelven `Promis
 - El stock solo se descuenta cuando la transacción queda `APPROVED`. Descontar stock (condición `stock >= cantidad`), crear la entrega y marcar la transacción como `FULFILLED` ocurren en un único `TransactWriteItems`: o pasa todo o no pasa nada, y el stock nunca queda negativo.
 - Toda escritura sobre una transacción es condicional a su estado (`status = PENDING`), así una respuesta tardía de la pasarela nunca sobrescribe una transacción que el webhook ya finalizó.
 - Si el pago se aprueba pero el stock se agotó en el intermedio, la transacción queda `APPROVED` con `fulfillmentStatus: OUT_OF_STOCK`, sin entrega, para gestionar el reembolso.
-- Si la pasarela rechaza la solicitud, la transacción termina en `ERROR`. Si no responde (timeout), queda `PENDING` y el webhook la resuelve, porque el pago pudo haberse creado.
+- Si la pasarela rechaza la solicitud, la transacción termina en `ERROR`. Si no responde (timeout), queda `PENDING`, porque el pago pudo haberse creado: el webhook o la siguiente consulta de estado lo buscan por referencia y la finalizan.
 - Un evento de webhook cuyo monto o moneda no coincide con la transacción se rechaza (`INVALID_STATE`).
 
 ### Frontend
@@ -311,3 +311,11 @@ Las llaves de la pasarela se cargan una vez como `SecureString` en `/checkout-st
 | `PAYMENT_GATEWAY_BASE_URL`   | URL del sandbox                                                           |
 | `PAYMENT_GATEWAY_PUBLIC_KEY` | Llave **pública** de la pasarela                                          |
 | `BUDGET_EMAIL`               | Correo de la alerta de presupuesto                                        |
+
+## Limitaciones conocidas
+
+- **Carrera por la última unidad.** El stock se descuenta solo cuando el pago queda aprobado, así que dos clientes pueden pagar a la vez la última unidad. La escritura condicional garantiza que solo uno recibe la entrega y que el stock nunca queda negativo, pero el pago perdedor queda `APPROVED` con `fulfillmentStatus: OUT_OF_STOCK` **sin reembolso automático**. En producción se anularía ese pago en la pasarela, o se reservaría el stock al crear la transacción con una expiración que lo libere si el pago no se aprueba.
+- **Sandbox compartido.** La cuenta de la pasarela es de pruebas y compartida: no hay URL de eventos registrada en su panel, así que en el despliegue los estados finales llegan por polling (`GET /transactions/:id`). El webhook está implementado y probado con eventos firmados simulados.
+- **Solo tarjetas de prueba.** El sandbox solo tokeniza sus tarjetas de prueba (`4242 4242 4242 4242` aprobada, `4111 1111 1111 1111` rechazada); cualquier otra responde 422.
+- **Región `us-east-2`.** La organización de la cuenta de AWS solo permite los servicios regionales en esa región.
+- **Transacciones que nunca llegaron a la pasarela.** Si la pasarela no respondió al crear el pago y tampoco lo tiene registrado, la transacción queda `PENDING`: no hay un proceso que la expire.
