@@ -27,7 +27,7 @@ export const readSecrets = async (ssm: SSMClient, path: string): Promise<Environ
       new GetParametersByPathCommand({ Path: path, WithDecryption: true, NextToken: nextToken }),
     );
     for (const { Name = '', Value } of page.Parameters ?? []) {
-      const name = Name.split('/').at(-1) ?? '';
+      const name = Name.slice(Name.lastIndexOf('/') + 1);
       if (isSecretName(name)) secrets[name] = Value;
     }
     nextToken = page.NextToken;

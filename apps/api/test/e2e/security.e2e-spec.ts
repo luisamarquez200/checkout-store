@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { createTestApp, httpServerOf } from '@test/support/test-app';
+import { createTestApp, httpServerOf, TEST_CONFIG } from '@test/support/test-app';
 
 describe('security headers and CORS (e2e)', () => {
   let app: INestApplication;
@@ -53,5 +53,17 @@ describe('security headers and CORS (e2e)', () => {
       .set('X-Correlation-Id', 'web-1234');
 
     expect(response.headers['x-correlation-id']).toBe('web-1234');
+  });
+
+  it('disables CORS when no origin is configured (web and API share one domain)', async () => {
+    const sameOriginApp = await createTestApp([], { ...TEST_CONFIG, corsOrigins: [] });
+
+    const response = await request(httpServerOf(sameOriginApp))
+      .options('/api/v1/transactions')
+      .set('Origin', 'http://localhost:5173')
+      .set('Access-Control-Request-Method', 'POST');
+    await sameOriginApp.close();
+
+    expect(response.headers['access-control-allow-origin']).toBeUndefined();
   });
 });

@@ -30,6 +30,8 @@ export class FakePaymentGateway implements PaymentGatewayPort {
   private acceptanceAnswer: Result<AcceptanceTokens, PaymentGatewayError> = ok(ACCEPTANCE_TOKENS);
   private createAnswer: GatewayAnswer = ok(pendingPayment);
   private getAnswer: GatewayAnswer = ok(pendingPayment);
+  private searchAnswer: Result<PaymentSnapshot | null, PaymentGatewayError> = ok(null);
+  readonly searchedReferences: string[] = [];
 
   answerCreateWith(answer: GatewayAnswer): this {
     this.createAnswer = answer;
@@ -46,9 +48,16 @@ export class FakePaymentGateway implements PaymentGatewayPort {
     return this.answerCreateWith(answer).answerGetWith(answer);
   }
 
+  /** Answer of the search by reference; by default the gateway has no payment for it. */
+  answerSearchWith(answer: Result<PaymentSnapshot | null, PaymentGatewayError>): this {
+    this.searchAnswer = answer;
+    return this;
+  }
+
   failWith(kind: PaymentGatewayError['kind'], message = 'Gateway failure'): this {
     const answer = err(paymentGatewayError(kind, message));
     this.acceptanceAnswer = answer;
+    this.searchAnswer = answer;
     return this.answerCreateWith(answer).answerGetWith(answer);
   }
 
@@ -63,5 +72,12 @@ export class FakePaymentGateway implements PaymentGatewayPort {
 
   getPayment(): Promise<GatewayAnswer> {
     return Promise.resolve(this.getAnswer);
+  }
+
+  findPaymentByReference(
+    reference: string,
+  ): Promise<Result<PaymentSnapshot | null, PaymentGatewayError>> {
+    this.searchedReferences.push(reference);
+    return Promise.resolve(this.searchAnswer);
   }
 }

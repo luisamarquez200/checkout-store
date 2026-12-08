@@ -5,7 +5,7 @@ import { StockLevel, stockLevelOf } from '@/features/products/domain/stock-level
 const TONE_BY_LEVEL: Record<StockLevel, BadgeTone> = {
   [StockLevel.OUT_OF_STOCK]: 'danger',
   [StockLevel.LOW]: 'warning',
-  [StockLevel.AVAILABLE]: 'success',
+  [StockLevel.AVAILABLE]: 'neutral',
 };
 
 const labelOf = (level: StockLevel, stock: number): string => {

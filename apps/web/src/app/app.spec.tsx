@@ -36,7 +36,7 @@ const fillPaymentForm = async (user: UserEvent) => {
 };
 
 const reachSummary = async (user: UserEvent) => {
-  await user.click(await screen.findByRole('button', { name: 'Pagar con tarjeta' }));
+  await user.click(await screen.findByRole('button', { name: 'Pagar con tarjeta de crédito' }));
   await fillPaymentForm(user);
   await user.click(screen.getByRole('button', { name: 'Continuar' }));
   await user.click(await screen.findByRole('checkbox', { name: /términos/ }));
@@ -44,12 +44,24 @@ const reachSummary = async (user: UserEvent) => {
 };
 
 describe('App', () => {
-  it('shows the store, the progress and the catalog', async () => {
+  it('shows the store, the secure payment note and the catalog without the progress', async () => {
     renderApp();
 
     expect(screen.getByText('Checkout Store')).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Pasos de la compra' })).toBeInTheDocument();
+    expect(screen.getByText('Pago seguro')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Teclado' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: 'Pasos de la compra' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the progress once the purchase starts', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(await screen.findByRole('button', { name: 'Pagar con tarjeta de crédito' }));
+
+    expect(screen.getByRole('navigation', { name: 'Pasos de la compra' })).toBeInTheDocument();
   });
 
   it('buys a product and comes back to the updated stock', async () => {

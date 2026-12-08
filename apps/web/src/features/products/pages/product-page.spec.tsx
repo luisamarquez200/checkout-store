@@ -26,7 +26,7 @@ describe('ProductPage', () => {
     const { onBuy } = renderPage(new FakeProductsApi([aProduct().withStock(5).build()]));
 
     await user.selectOptions(await screen.findByRole('combobox', { name: 'Cantidad' }), '2');
-    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta' }));
+    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta de crédito' }));
 
     expect(onBuy).toHaveBeenCalledWith({ productId: PRODUCT_ID, quantity: 2 });
   });

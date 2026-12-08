@@ -2,6 +2,16 @@
 
 Tienda móvil que muestra un producto con su stock, cobra con tarjeta de crédito a través de una pasarela de pagos (modo sandbox) y actualiza la transacción, la entrega y el stock según el resultado del pago.
 
+**Demo:** https://dkzma7qhruc37.cloudfront.net · API en [`/api/v1`](https://dkzma7qhruc37.cloudfront.net/api/v1/products) · Swagger en [`/api/docs`](https://dkzma7qhruc37.cloudfront.net/api/docs)
+
+Para probar el pago se usan las tarjetas de prueba del sandbox: `4242 4242 4242 4242` (aprobada) o `4111 1111 1111 1111` (rechazada), con cualquier fecha futura y cualquier CVC de 3 dígitos.
+
+| Documento                                         | Contenido                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------- |
+| [Checklist e2e](docs/e2e/README.md)               | Escenarios probados a mano en el navegador, con capturas      |
+| [Colección Postman](docs/)                        | Colección y environments local y AWS                          |
+| [Limitaciones conocidas](#limitaciones-conocidas) | Lo que no resuelve esta versión y cómo se haría en producción |
+
 ## Stack
 
 | Capa          | Tecnología                                                      |
@@ -21,7 +31,7 @@ apps/
   api/      API NestJS
   web/      SPA React
 infra/      AWS CDK
-docs/       diagramas, colección Postman, capturas de cobertura
+docs/       colección y environments de Postman, checklist e2e con capturas
 .github/    workflows de CI/CD
 ```
 
@@ -56,7 +66,7 @@ npm run dev -w @checkout-store/web
 
 En `apps/api/.env` van la URL del sandbox de la pasarela y sus llaves (privada, pública, secreto de integridad y secreto de eventos). La API valida la configuración al arrancar y no levanta si falta alguna variable.
 
-Para recibir el webhook en local, la pasarela necesita una URL pública: se puede exponer la API con un túnel (por ejemplo `ngrok http 3000`) y registrar `https://<túnel>/api/v1/webhooks/payments` como URL de eventos del sandbox. Sin webhook, el estado se resuelve igual por polling (`GET /transactions/:id`).
+El estado final del pago se resuelve por polling (`GET /transactions/:id`). El webhook (`POST /webhooks/payments`) está implementado, pero no se registra ninguna URL de eventos en el panel del sandbox porque la cuenta es compartida: se prueba con eventos firmados simulados en los tests de integración.
 
 ## Scripts principales
 
@@ -128,7 +138,7 @@ Los casos de uso no lanzan excepciones por errores de negocio: devuelven `Promis
 | `GetCustomer`                 | Datos del cliente (nunca se guardan datos de tarjeta).                                                                                                                                                              |
 | `GetDelivery`                 | Estado de la entrega.                                                                                                                                                                                               |
 | `CreateTransaction`           | Valida la entrada, verifica producto y stock, crea o reutiliza el cliente por email, **calcula los montos en el backend**, guarda la transacción `PENDING` y cobra en la pasarela.                                  |
-| `GetTransactionStatus`        | Si la transacción sigue `PENDING`, consulta la pasarela y la finaliza si cambió.                                                                                                                                    |
+| `GetTransactionStatus`        | Si la transacción sigue `PENDING`, consulta la pasarela y la finaliza si cambió. Si no tiene id externo (la pasarela no respondió al crearla), busca el pago por referencia.                                        |
 | `ProcessPaymentEvent`         | Procesa el evento del webhook (con la firma ya verificada): busca por referencia, valida monto y moneda, y finaliza.                                                                                                |
 | `FinalizeTransaction`         | Transición condicional `PENDING` → estado final. Solo quien gana esa transición cumple la orden (stock + entrega en una sola escritura atómica), así polling y webhook pueden llegar ambos sin descontar dos veces. |
 
@@ -138,7 +148,7 @@ Los casos de uso no lanzan excepciones por errores de negocio: devuelven `Promis
 - El stock solo se descuenta cuando la transacción queda `APPROVED`. Descontar stock (condición `stock >= cantidad`), crear la entrega y marcar la transacción como `FULFILLED` ocurren en un único `TransactWriteItems`: o pasa todo o no pasa nada, y el stock nunca queda negativo.
 - Toda escritura sobre una transacción es condicional a su estado (`status = PENDING`), así una respuesta tardía de la pasarela nunca sobrescribe una transacción que el webhook ya finalizó.
 - Si el pago se aprueba pero el stock se agotó en el intermedio, la transacción queda `APPROVED` con `fulfillmentStatus: OUT_OF_STOCK`, sin entrega, para gestionar el reembolso.
-- Si la pasarela rechaza la solicitud, la transacción termina en `ERROR`. Si no responde (timeout), queda `PENDING` y el webhook la resuelve, porque el pago pudo haberse creado.
+- Si la pasarela rechaza la solicitud, la transacción termina en `ERROR`. Si no responde (timeout), queda `PENDING`, porque el pago pudo haberse creado: el webhook o la siguiente consulta de estado lo buscan por referencia y la finalizan.
 - Un evento de webhook cuyo monto o moneda no coincide con la transacción se rechaza (`INVALID_STATE`).
 
 ### Frontend
@@ -180,6 +190,8 @@ apps/web/src/
 
 **Resiliencia:** un listener del store guarda en `localStorage` (vía `safe-storage`) el paso, el producto elegido, los datos de entrega y la última transacción. Al recargar, la sesión se valida con Zod y se retoma: si estaba en el resumen vuelve al formulario de pago (el token no se guarda), y si la transacción sigue `PENDING` continúa el polling (cada 3 s, hasta 20 intentos, luego un botón para consultar de nuevo). Al terminar la compra la sesión se borra.
 
+**Catálogo:** grilla de 1 columna en móvil, 2 en tablet y 3 en escritorio, en un contenedor de máximo 1120 px. Las tarjetas son blancas con sombra suave y un único color de acento. Muestran la foto (máximo 240 px de alto), el nombre, la descripción cortada a 2 líneas, el precio, la cantidad y el botón de pago. El badge de stock se pone ámbar con 3 unidades o menos, y la tarjeta agotada queda en gris con el botón deshabilitado. El stepper aparece solo en los pasos 2 a 4.
+
 **Otros detalles:** doble clic protegido (el botón queda en `loading` y el thunk ignora un segundo pago en curso); errores de validación al salir del campo o al enviar, enlazados con `aria-describedby`; foco atrapado en modal y backdrop; el foco pasa al título del resultado; imágenes WebP con `width`/`height`, la principal con `fetchpriority="high"` y el resto `loading="lazy"`.
 
 **Aceptación de contratos:** la pasarela exige que el cliente acepte su política y la autorización de datos personales. El endpoint de la pasarela que entrega esos tokens no permite CORS desde el navegador, así que la API los reenvía en `GET /payments/acceptance-tokens`; el resumen muestra ambos enlaces y el pago se habilita solo con las dos casillas marcadas.
@@ -204,7 +216,7 @@ Cuatro tablas DynamoDB en modo on-demand, con clave de partición `id` (UUID) y 
 
 ## API
 
-Prefijo `/api/v1`. Documentación interactiva en **`/api/docs`** (Swagger) y colección Postman en [`docs/checkout-store.postman_collection.json`](docs/checkout-store.postman_collection.json).
+Prefijo `/api/v1`. Documentación interactiva en **`/api/docs`** (Swagger) y colección Postman en [`docs/checkout-store.postman_collection.json`](docs/checkout-store.postman_collection.json), con dos environments: [local](docs/checkout-store-local.postman_environment.json) y [AWS](docs/checkout-store-aws.postman_environment.json) (URL pública).
 
 | Método | Ruta                          | Descripción                                                                                  |
 | ------ | ----------------------------- | -------------------------------------------------------------------------------------------- |
@@ -228,12 +240,14 @@ Todos los errores tienen la forma `{ statusCode, error, message }`. Los DTOs rec
 
 | Paquete | Statements | Branches | Functions | Lines   |
 | ------- | ---------- | -------- | --------- | ------- |
-| api     | 99.56 %    | 98.64 %  | 99.52 %   | 99.79 % |
+| api     | 99.58 %    | 98.73 %  | 99.54 %   | 99.8 %  |
 | web     | 99.9 %     | 97.62 %  | 99.59 %   | 99.88 % |
 
-API: 296 tests (dominio, casos de uso con fakes en memoria, adaptadores con mocks de DynamoDB y HTTP, y e2e ligeros con Nest real). Las ramas sin cubrir son comprobaciones defensivas inalcanzables (transiciones ya garantizadas y el `assertNever` del mapeo de errores).
+El umbral de 80 % está configurado en `coverageThreshold` de ambos paquetes, así que CI y el despliegue fallan por debajo.
 
-Web: 221 tests (dominio puro, slices y thunks con fakes, componentes y páginas con React Testing Library por rol y texto, el flujo completo de compra en `app.spec.tsx` y la recuperación tras recargar).
+API: 310 tests (dominio, casos de uso con fakes en memoria, adaptadores con mocks de DynamoDB y HTTP, y e2e ligeros con Nest real). Las ramas sin cubrir son comprobaciones defensivas inalcanzables (transiciones ya garantizadas y el `assertNever` del mapeo de errores).
+
+Web: 222 tests (dominio puro, slices y thunks con fakes, componentes y páginas con React Testing Library por rol y texto, el flujo completo de compra en `app.spec.tsx` y la recuperación tras recargar).
 
 ### Pruebas de integración (solo local)
 
@@ -250,8 +264,6 @@ Web: 221 tests (dominio puro, slices y thunks con fakes, componentes y páginas 
 | Webhook con firma inválida               | 400 sin procesar el evento                            |
 
 El webhook se prueba con eventos firmados simulados: la cuenta del sandbox es compartida y no se registran URLs de eventos en su panel. El checklist manual del navegador está en [`docs/e2e/`](docs/e2e/README.md).
-
-_Se actualiza al cerrar cada fase._
 
 ## Despliegue
 
@@ -285,6 +297,8 @@ Decisiones:
 - **Headers de seguridad** con una Response Headers Policy: HSTS con preload, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y una CSP estricta. Su `connect-src` incluye el sandbox de la pasarela porque el navegador tokeniza la tarjeta directo con ella.
 - **Secretos en SSM.** Las llaves de la pasarela son parámetros `SecureString` en `/checkout-store/prod/*`. Se crean fuera de CloudFormation, así que nunca aparecen en plantillas, y la Lambda los lee al arrancar.
 - **IAM de mínimo privilegio.** La Lambda solo puede leer y escribir sus 4 tablas, leer su ruta de SSM y descifrar con KMS solo a través de SSM. El rol de GitHub solo puede asumir los roles del bootstrap de CDK y crear productos.
+- **Caché de la SPA.** Los bundles de Vite llevan hash en el nombre y se sirven con `max-age` de un año e `immutable`. `index.html` y las imágenes van con `no-cache` y se revalidan por ETag, así cada despliegue se ve al instante sin perder la caché de los bundles.
+- **Mozilla Observatory: A+ (115/100, 12 de 12 pruebas).** Además de los headers anteriores, la SPA envía `Cross-Origin-Opener-Policy` y `Cross-Origin-Resource-Policy: same-origin`.
 - **El seed del despliegue no reinicia el stock.** `seed:missing` solo crea los productos que no existen.
 
 ### Despliegue manual (desde la máquina local)
@@ -311,3 +325,22 @@ Las llaves de la pasarela se cargan una vez como `SecureString` en `/checkout-st
 | `PAYMENT_GATEWAY_BASE_URL`   | URL del sandbox                                                           |
 | `PAYMENT_GATEWAY_PUBLIC_KEY` | Llave **pública** de la pasarela                                          |
 | `BUDGET_EMAIL`               | Correo de la alerta de presupuesto                                        |
+
+## Créditos de imágenes
+
+Las fotos de producto son de [Unsplash](https://unsplash.com) bajo la [Licencia de Unsplash](https://unsplash.com/license) (uso libre, también comercial). Se recortaron en cuadrado y se convirtieron a WebP de 600 × 600.
+
+| Producto               | Foto                                                   | Autor                                                 |
+| ---------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
+| Audífonos inalámbricos | [lUMj2Zv5HUE](https://unsplash.com/photos/lUMj2Zv5HUE) | [Luke Peterson](https://unsplash.com/@ldpeterson11)   |
+| Parlante portátil      | [-WB52caEpmI](https://unsplash.com/photos/-WB52caEpmI) | [Lynda Sanchez](https://unsplash.com/@naive_eye)      |
+| Reloj inteligente      | [O43D6CYzxqM](https://unsplash.com/photos/O43D6CYzxqM) | [Auguras Pipiras](https://unsplash.com/@obuol)        |
+| Teclado mecánico       | [cVUPic1cbd4](https://unsplash.com/photos/cVUPic1cbd4) | [Martin Garrido](https://unsplash.com/@martingarrido) |
+
+## Limitaciones conocidas
+
+- **Carrera por la última unidad.** El stock se descuenta solo cuando el pago queda aprobado, así que dos clientes pueden pagar a la vez la última unidad. La escritura condicional garantiza que solo uno recibe la entrega y que el stock nunca queda negativo, pero el pago perdedor queda `APPROVED` con `fulfillmentStatus: OUT_OF_STOCK` **sin reembolso automático**. En producción se anularía ese pago en la pasarela, o se reservaría el stock al crear la transacción con una expiración que lo libere si el pago no se aprueba.
+- **Sandbox compartido.** La cuenta de la pasarela es de pruebas y compartida: no hay URL de eventos registrada en su panel, así que en el despliegue los estados finales llegan por polling (`GET /transactions/:id`). El webhook está implementado y probado con eventos firmados simulados.
+- **Solo tarjetas de prueba.** El sandbox solo tokeniza sus tarjetas de prueba (`4242 4242 4242 4242` aprobada, `4111 1111 1111 1111` rechazada); cualquier otra responde 422.
+- **Región `us-east-2`.** La organización de la cuenta de AWS solo permite los servicios regionales en esa región.
+- **Transacciones que nunca llegaron a la pasarela.** Si la pasarela no respondió al crear el pago y tampoco lo tiene registrado, la transacción queda `PENDING`: no hay un proceso que la expire.

@@ -21,7 +21,7 @@ import { Architecture, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { NodejsFunction, OutputFormat } from 'aws-cdk-lib/aws-lambda-nodejs';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { BlockPublicAccess, Bucket, BucketEncryption } from 'aws-cdk-lib/aws-s3';
-import { BucketDeployment, Source } from 'aws-cdk-lib/aws-s3-deployment';
+import { BucketDeployment, CacheControl, Source } from 'aws-cdk-lib/aws-s3-deployment';
 import type { Construct } from 'constructs';
 import type { DataTables } from './data-stack';
 import {
@@ -53,6 +53,9 @@ export const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'none'",
   'upgrade-insecure-requests',
 ].join('; ');
+
+/** Vite writes content-hashed bundles here, so they never change under the same name. */
+const HASHED_ASSETS_DIR = 'assets';
 
 /** Nest's optional integrations it loads lazily; they are not installed, so not bundled. */
 const NEST_OPTIONAL_MODULES = [
@@ -180,7 +183,13 @@ export class AppStack extends Stack {
         ...securityHeaders,
         contentSecurityPolicy: { contentSecurityPolicy: CONTENT_SECURITY_POLICY, override: true },
       },
-      customHeadersBehavior: { customHeaders: [permissionsPolicy] },
+      customHeadersBehavior: {
+        customHeaders: [
+          permissionsPolicy,
+          { header: 'Cross-Origin-Opener-Policy', value: 'same-origin', override: true },
+          { header: 'Cross-Origin-Resource-Policy', value: 'same-origin', override: true },
+        ],
+      },
     });
     // The API sets its own CSP with Helmet (Swagger UI needs a different one).
     const apiHeaders = new ResponseHeadersPolicy(this, 'ApiHeaders', {
@@ -213,14 +222,35 @@ export class AppStack extends Stack {
       },
     });
 
-    new BucketDeployment(this, 'WebDeployment', {
-      sources: [Source.asset(WEB_DIST)],
+    this.deployWeb(bucket, distribution);
+    return distribution;
+  }
+
+  /** Hashed bundles are cached for a year; everything else is revalidated on every visit. */
+  private deployWeb(bucket: Bucket, distribution: Distribution): void {
+    const source = Source.asset(WEB_DIST);
+    const assets = new BucketDeployment(this, 'WebAssetsDeployment', {
+      sources: [source],
       destinationBucket: bucket,
+      exclude: ['*'],
+      include: [`${HASHED_ASSETS_DIR}/*`],
+      cacheControl: [
+        CacheControl.setPublic(),
+        CacheControl.maxAge(Duration.days(365)),
+        CacheControl.immutable(),
+      ],
+      prune: true,
+    });
+    const pages = new BucketDeployment(this, 'WebDeployment', {
+      sources: [source],
+      destinationBucket: bucket,
+      exclude: [`${HASHED_ASSETS_DIR}/*`],
+      cacheControl: [CacheControl.noCache()],
       distribution,
       distributionPaths: ['/*'],
       prune: true,
     });
-
-    return distribution;
+    // The new index.html must never point to bundles that are not uploaded yet.
+    pages.node.addDependency(assets);
   }
 }

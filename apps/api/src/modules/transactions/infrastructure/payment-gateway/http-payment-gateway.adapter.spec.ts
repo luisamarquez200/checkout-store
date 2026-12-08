@@ -213,6 +213,48 @@ describe('HttpPaymentGatewayAdapter', () => {
     });
   });
 
+  describe('findPaymentByReference', () => {
+    it('searches the payment by reference with the private key', async () => {
+      const { fetchFn, gateway } = setup();
+      fetchFn.mockResolvedValue(
+        jsonResponse(200, {
+          data: [{ id: 'ext-9', status: 'APPROVED', status_message: null }],
+          meta: {},
+        }),
+      );
+
+      await expect(gateway.findPaymentByReference('CS REF/1')).resolves.toEqual(
+        ok({ externalId: 'ext-9', status: 'APPROVED', statusMessage: undefined }),
+      );
+      const [url, init] = fetchFn.mock.calls[0] ?? [];
+      expect(url).toBe('https://gateway.test/v1/transactions?reference=CS%20REF%2F1');
+      expect(init?.method).toBe('GET');
+      expect(init?.headers).toEqual({
+        Authorization: 'Bearer prv_test_x',
+        'Content-Type': 'application/json',
+      });
+    });
+
+    it('returns null when the gateway has no payment for the reference', async () => {
+      const { fetchFn, gateway } = setup();
+      fetchFn.mockResolvedValue(jsonResponse(200, { data: [], meta: {} }));
+
+      await expect(gateway.findPaymentByReference('CS-REF-1')).resolves.toEqual(ok(null));
+    });
+
+    it.each([
+      ['a body without a list', jsonResponse(200, { data: { id: 'ext-9', status: 'APPROVED' } })],
+      ['a server error', jsonResponse(500, {})],
+    ])('treats %s as UNAVAILABLE', async (_case, response) => {
+      const { fetchFn, gateway } = setup();
+      fetchFn.mockResolvedValue(response);
+
+      await expect(gateway.findPaymentByReference('CS-REF-1')).resolves.toEqual(
+        err(paymentGatewayError('UNAVAILABLE', 'The payment gateway is not available')),
+      );
+    });
+  });
+
   it('uses the global fetch by default', async () => {
     const globalFetch = jest
       .spyOn(globalThis, 'fetch')

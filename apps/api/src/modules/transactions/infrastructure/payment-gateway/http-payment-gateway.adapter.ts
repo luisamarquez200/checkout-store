@@ -12,7 +12,11 @@ import {
   paymentGatewayError,
 } from '@shared/domain-error';
 import { err, ok, type Result } from '@shared/result';
-import { toAcceptanceTokens, toPaymentSnapshot } from './gateway-payload.mapper';
+import {
+  toAcceptanceTokens,
+  toPaymentSearchResult,
+  toPaymentSnapshot,
+} from './gateway-payload.mapper';
 import { buildIntegritySignature } from './integrity-signature';
 
 type Fetch = typeof fetch;
@@ -74,28 +78,33 @@ export class HttpPaymentGatewayAdapter implements PaymentGatewayPort {
 
   createPayment(request: PaymentRequest): GatewayResult<PaymentSnapshot> {
     const { amountInCents, currency } = request.amount;
-    return this.callWithPrivateKey('createPayment', '/transactions', {
-      method: 'POST',
-      body: JSON.stringify({
-        reference: request.reference,
-        amount_in_cents: amountInCents,
-        currency,
-        signature: buildIntegritySignature(
-          request.reference,
-          amountInCents,
+    return this.callWithPrivateKey(
+      'createPayment',
+      '/transactions',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          reference: request.reference,
+          amount_in_cents: amountInCents,
           currency,
-          this.config.integritySecret,
-        ),
-        customer_email: request.customerEmail,
-        acceptance_token: request.acceptanceToken,
-        accept_personal_auth: request.personalDataAuthToken,
-        payment_method: {
-          type: PAYMENT_METHOD_CARD,
-          token: request.cardToken,
-          installments: request.installments,
-        },
-      }),
-    });
+          signature: buildIntegritySignature(
+            request.reference,
+            amountInCents,
+            currency,
+            this.config.integritySecret,
+          ),
+          customer_email: request.customerEmail,
+          acceptance_token: request.acceptanceToken,
+          accept_personal_auth: request.personalDataAuthToken,
+          payment_method: {
+            type: PAYMENT_METHOD_CARD,
+            token: request.cardToken,
+            installments: request.installments,
+          },
+        }),
+      },
+      toPaymentSnapshot,
+    );
   }
 
   getPayment(externalId: string): GatewayResult<PaymentSnapshot> {
@@ -103,14 +112,26 @@ export class HttpPaymentGatewayAdapter implements PaymentGatewayPort {
       'getPayment',
       `/transactions/${encodeURIComponent(externalId)}`,
       { method: 'GET' },
+      toPaymentSnapshot,
     );
   }
 
-  private callWithPrivateKey(
+  async findPaymentByReference(reference: string): GatewayResult<PaymentSnapshot | null> {
+    const search = await this.callWithPrivateKey(
+      'findPaymentByReference',
+      `/transactions?reference=${encodeURIComponent(reference)}`,
+      { method: 'GET' },
+      toPaymentSearchResult,
+    );
+    return search.ok ? ok(search.value.payment) : search;
+  }
+
+  private callWithPrivateKey<T>(
     operation: string,
     path: string,
     init: RequestInit,
-  ): GatewayResult<PaymentSnapshot> {
+    parse: (body: unknown) => T | null,
+  ): GatewayResult<T> {
     return this.call({
       operation,
       path,
@@ -119,7 +140,7 @@ export class HttpPaymentGatewayAdapter implements PaymentGatewayPort {
         Authorization: `Bearer ${this.config.privateKey}`,
         'Content-Type': 'application/json',
       },
-      parse: toPaymentSnapshot,
+      parse,
     });
   }
 

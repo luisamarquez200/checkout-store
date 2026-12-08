@@ -1,9 +1,9 @@
-@use '@/shared/styles/breakpoints' as bp;
+@use '@/features/products/styles/product-grid' as grid;
 
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .title {
@@ -18,12 +18,5 @@
 }
 
 .list {
-  display: grid;
-  gap: var(--space-4);
-}
-
-@include bp.from-tablet {
-  .list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  @include grid.product-grid;
 }

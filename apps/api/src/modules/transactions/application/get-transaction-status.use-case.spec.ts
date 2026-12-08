@@ -7,7 +7,7 @@ import { infrastructureError, notFound, PaymentGatewayErrorKind } from '@shared/
 import { err, ok } from '@shared/result';
 import { TRANSACTION_ID } from '@test/builders/delivery.builder';
 import { aProduct } from '@test/builders/product.builder';
-import { aTransaction } from '@test/builders/transaction.builder';
+import { aTransaction, EXTERNAL_ID, REFERENCE } from '@test/builders/transaction.builder';
 import { FakePaymentGateway } from '@test/fakes/fake-payment-gateway';
 import { InMemoryDeliveryRepository } from '@test/fakes/in-memory-delivery.repository';
 import { InMemoryOrderFulfillment } from '@test/fakes/in-memory-order-fulfillment';
@@ -63,15 +63,6 @@ describe('GetTransactionStatusUseCase', () => {
     expect(getPayment).not.toHaveBeenCalled();
   });
 
-  it('returns a pending transaction without external id as it is', async () => {
-    const pending = aTransaction().build();
-    const { gateway, useCase } = setup(pending);
-    const getPayment = jest.spyOn(gateway, 'getPayment');
-
-    await expect(useCase.execute(TRANSACTION_ID)).resolves.toEqual(ok(pending));
-    expect(getPayment).not.toHaveBeenCalled();
-  });
-
   it('keeps it PENDING while the gateway still reports it pending', async () => {
     const { useCase } = setup();
 
@@ -99,6 +90,64 @@ describe('GetTransactionStatusUseCase', () => {
       status: TransactionStatus.APPROVED,
       statusMessage: 'Aprobada',
       fulfillmentStatus: FulfillmentStatus.FULFILLED,
+    });
+  });
+
+  describe('when the creation response was lost (no external id)', () => {
+    const withoutExternalId = () => setup(aTransaction().build());
+
+    it('searches the payment by reference instead of by id', async () => {
+      const { gateway, useCase } = withoutExternalId();
+      const getPayment = jest.spyOn(gateway, 'getPayment');
+
+      await useCase.execute(TRANSACTION_ID);
+
+      expect(gateway.searchedReferences).toEqual([REFERENCE]);
+      expect(getPayment).not.toHaveBeenCalled();
+    });
+
+    it('finalizes it with the external id of the payment found', async () => {
+      const { gateway, useCase } = withoutExternalId();
+      gateway.answerSearchWith(
+        ok({
+          externalId: EXTERNAL_ID,
+          status: TransactionStatus.DECLINED,
+          statusMessage: 'Fondos',
+        }),
+      );
+
+      const result = await useCase.execute(TRANSACTION_ID);
+
+      expect(result.ok && result.value).toMatchObject({
+        status: TransactionStatus.DECLINED,
+        externalId: EXTERNAL_ID,
+        statusMessage: 'Fondos',
+      });
+    });
+
+    it('keeps it PENDING when the gateway has no payment with that reference', async () => {
+      const pending = aTransaction().build();
+      const { useCase } = setup(pending);
+
+      await expect(useCase.execute(TRANSACTION_ID)).resolves.toEqual(ok(pending));
+    });
+
+    it('keeps it PENDING when the payment found is still pending', async () => {
+      const { gateway, useCase } = withoutExternalId();
+      gateway.answerSearchWith(ok({ externalId: EXTERNAL_ID, status: TransactionStatus.PENDING }));
+
+      const result = await useCase.execute(TRANSACTION_ID);
+
+      expect(result.ok && result.value.status).toBe(TransactionStatus.PENDING);
+    });
+
+    it('keeps it PENDING when the search fails', async () => {
+      const { gateway, useCase } = withoutExternalId();
+      gateway.failWith(PaymentGatewayErrorKind.UNAVAILABLE);
+
+      const result = await useCase.execute(TRANSACTION_ID);
+
+      expect(result.ok && result.value.status).toBe(TransactionStatus.PENDING);
     });
   });
 });
