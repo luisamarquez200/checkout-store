@@ -190,7 +190,7 @@ apps/web/src/
 
 **Resiliencia:** un listener del store guarda en `localStorage` (vía `safe-storage`) el paso, el producto elegido, los datos de entrega y la última transacción. Al recargar, la sesión se valida con Zod y se retoma: si estaba en el resumen vuelve al formulario de pago (el token no se guarda), y si la transacción sigue `PENDING` continúa el polling (cada 3 s, hasta 20 intentos, luego un botón para consultar de nuevo). Al terminar la compra la sesión se borra.
 
-**Catálogo:** grilla de 1 columna en móvil, 2 en tablet y 3 en escritorio, en un contenedor de máximo 1120 px. Las tarjetas son blancas con sombra suave y un único color de acento. Muestran la foto (máximo 240 px de alto), el nombre, la descripción cortada a 2 líneas, el precio, la cantidad y el botón de pago. El badge de stock se pone ámbar con 3 unidades o menos, y la tarjeta agotada queda en gris con el botón deshabilitado. El stepper aparece solo en los pasos 2 a 4.
+**Catálogo:** grilla de 1 columna en móvil, 2 en tablet y 3 en escritorio, en un contenedor de máximo 1120 px. Las tarjetas son blancas con sombra suave y un único color de acento. Muestran la foto (máximo 240 px de alto), el nombre, la descripción cortada a 2 líneas, el precio, la cantidad y el botón de pago. El badge de stock se pone ámbar con 3 unidades o menos, y la tarjeta agotada queda en gris con el botón deshabilitado. El stepper aparece solo en los pasos 2 a 4. El resumen es un bottom sheet en móvil y un diálogo centrado desde 768 px, y el resultado repite el producto, la cantidad y la dirección de entrega.
 
 **Otros detalles:** doble clic protegido (el botón queda en `loading` y el thunk ignora un segundo pago en curso); errores de validación al salir del campo o al enviar, enlazados con `aria-describedby`; foco atrapado en modal y backdrop; el foco pasa al título del resultado; imágenes WebP con `width`/`height`, la principal con `fetchpriority="high"` y el resto `loading="lazy"`.
 
@@ -328,14 +328,14 @@ Las llaves de la pasarela se cargan una vez como `SecureString` en `/checkout-st
 
 ## Créditos de imágenes
 
-Las fotos de producto son de [Unsplash](https://unsplash.com) bajo la [Licencia de Unsplash](https://unsplash.com/license) (uso libre, también comercial). Se recortaron en cuadrado y se convirtieron a WebP de 600 × 600.
+Las fotos de producto son de [Unsplash](https://unsplash.com), bajo la [Licencia de Unsplash](https://unsplash.com/license), que permite el uso libre, incluso comercial. Para que el catálogo se vea uniforme, a cada foto se le llevó el fondo a blanco, se centró el producto con el mismo margen y se exportó a WebP de 600 × 600. Se eligieron fotos sin logos de marca visibles.
 
-| Producto               | Foto                                                   | Autor                                                 |
-| ---------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
-| Audífonos inalámbricos | [lUMj2Zv5HUE](https://unsplash.com/photos/lUMj2Zv5HUE) | [Luke Peterson](https://unsplash.com/@ldpeterson11)   |
-| Parlante portátil      | [-WB52caEpmI](https://unsplash.com/photos/-WB52caEpmI) | [Lynda Sanchez](https://unsplash.com/@naive_eye)      |
-| Reloj inteligente      | [O43D6CYzxqM](https://unsplash.com/photos/O43D6CYzxqM) | [Auguras Pipiras](https://unsplash.com/@obuol)        |
-| Teclado mecánico       | [cVUPic1cbd4](https://unsplash.com/photos/cVUPic1cbd4) | [Martin Garrido](https://unsplash.com/@martingarrido) |
+| Producto               | Foto                                                   | Autor                                                           |
+| ---------------------- | ------------------------------------------------------ | --------------------------------------------------------------- |
+| Audífonos inalámbricos | [r2uugFQvAZ0](https://unsplash.com/photos/r2uugFQvAZ0) | [Stefan Riedl](https://unsplash.com/@steve_volt)                |
+| Parlante portátil      | [kDCIBGqU0_0](https://unsplash.com/photos/kDCIBGqU0_0) | [Howard Bouchevereau](https://unsplash.com/@howardbouchevereau) |
+| Reloj inteligente      | [lxLHGW_fhzM](https://unsplash.com/photos/lxLHGW_fhzM) | [Rohan Krishnan](https://unsplash.com/@rohankrishnann)          |
+| Teclado mecánico       | [cVUPic1cbd4](https://unsplash.com/photos/cVUPic1cbd4) | [Martin Garrido](https://unsplash.com/@martingarrido)           |
 
 ## Limitaciones conocidas
 

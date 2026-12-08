@@ -16,7 +16,8 @@
 
 .media {
   position: relative;
-  background-color: var(--color-surface-muted);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-surface-muted);
 }
 
 .image {
@@ -25,7 +26,8 @@
   height: auto;
   max-height: var(--product-image-max-height);
   aspect-ratio: 1;
-  object-fit: cover;
+  /* Photos are on white: show the whole product and let the white card fill the sides. */
+  object-fit: contain;
 }
 
 .stock {
