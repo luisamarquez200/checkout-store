@@ -204,7 +204,7 @@ Cuatro tablas DynamoDB en modo on-demand, con clave de partición `id` (UUID) y 
 
 ## API
 
-Prefijo `/api/v1`. Documentación interactiva en **`/api/docs`** (Swagger) y colección Postman en [`docs/checkout-store.postman_collection.json`](docs/checkout-store.postman_collection.json).
+Prefijo `/api/v1`. Documentación interactiva en **`/api/docs`** (Swagger) y colección Postman en [`docs/checkout-store.postman_collection.json`](docs/checkout-store.postman_collection.json), con dos environments: [local](docs/checkout-store-local.postman_environment.json) y [AWS](docs/checkout-store-aws.postman_environment.json) (URL pública).
 
 | Método | Ruta                          | Descripción                                                                                  |
 | ------ | ----------------------------- | -------------------------------------------------------------------------------------------- |
