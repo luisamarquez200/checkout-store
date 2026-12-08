@@ -15,20 +15,36 @@ export const statusMessageSchema = z
   .nullish()
   .transform((value) => value?.trim().slice(0, MAX_STATUS_MESSAGE_LENGTH) || undefined);
 
-const transactionPayloadSchema = z.object({
-  data: z.object({
-    id: z.string().min(1),
-    status: gatewayStatusSchema,
-    status_message: statusMessageSchema,
-  }),
+const gatewayTransactionSchema = z.object({
+  id: z.string().min(1),
+  status: gatewayStatusSchema,
+  status_message: statusMessageSchema,
+});
+type GatewayTransaction = z.infer<typeof gatewayTransactionSchema>;
+
+const transactionPayloadSchema = z.object({ data: gatewayTransactionSchema });
+const transactionSearchSchema = z.object({ data: z.array(gatewayTransactionSchema) });
+
+const toSnapshot = ({ id, status, status_message }: GatewayTransaction): PaymentSnapshot => ({
+  externalId: id,
+  status,
+  statusMessage: status_message,
 });
 
 /** Gateway transaction responses are untrusted: anything unexpected yields null. */
 export const toPaymentSnapshot = (body: unknown): PaymentSnapshot | null => {
   const parsed = transactionPayloadSchema.safeParse(body);
+  return parsed.success ? toSnapshot(parsed.data.data) : null;
+};
+
+/** Search by reference: `{ payment: null }` when nothing matched, null for an unexpected body. */
+export const toPaymentSearchResult = (
+  body: unknown,
+): { payment: PaymentSnapshot | null } | null => {
+  const parsed = transactionSearchSchema.safeParse(body);
   if (!parsed.success) return null;
-  const { id, status, status_message: statusMessage } = parsed.data.data;
-  return { externalId: id, status, statusMessage };
+  const [first] = parsed.data.data;
+  return { payment: first ? toSnapshot(first) : null };
 };
 
 const contractSchema = z.object({ acceptance_token: z.string().min(1), permalink: z.url() });

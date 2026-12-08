@@ -34,4 +34,11 @@ export interface PaymentGatewayPort {
   getAcceptanceTokens(): Promise<Result<AcceptanceTokens, PaymentGatewayError>>;
   createPayment(request: PaymentRequest): Promise<Result<PaymentSnapshot, PaymentGatewayError>>;
   getPayment(externalId: string): Promise<Result<PaymentSnapshot, PaymentGatewayError>>;
+  /**
+   * Finds the payment created with our reference; null when the gateway has none. Recovers
+   * transactions whose creation response was lost (timeout), so they have no external id.
+   */
+  findPaymentByReference(
+    reference: string,
+  ): Promise<Result<PaymentSnapshot | null, PaymentGatewayError>>;
 }
