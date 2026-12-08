@@ -137,7 +137,7 @@ export function SummaryBackdrop({
           <div className={styles.totalRow}>
             <dt>{TEXT.total}</dt>
             <dd>
-              <PriceTag amountInCents={amounts.totalInCents} currency={currency} size="lg" />
+              <PriceTag amountInCents={amounts.totalInCents} currency={currency} size="xl" />
             </dd>
           </div>
         </dl>

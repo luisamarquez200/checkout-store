@@ -9,6 +9,11 @@
 }
 
 .lg {
+  font-size: var(--font-size-price);
+  line-height: var(--line-height-tight);
+}
+
+.xl {
   font-size: var(--font-size-2xl);
   line-height: var(--line-height-tight);
 }
