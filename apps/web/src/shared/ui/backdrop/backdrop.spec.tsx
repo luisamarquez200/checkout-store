@@ -13,14 +13,16 @@ describe('Backdrop', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('shows its front layer as a labelled dialog', () => {
+  it('shows its front layer as a focused, labelled dialog', async () => {
     render(
       <Backdrop open title="Resumen">
         <button type="button">Pagar</button>
       </Backdrop>,
     );
 
-    expect(screen.getByRole('dialog', { name: 'Resumen' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Resumen' })).toHaveFocus();
+
+    await userEvent.tab();
     expect(screen.getByRole('button', { name: 'Pagar' })).toHaveFocus();
   });
 
