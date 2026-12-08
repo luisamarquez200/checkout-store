@@ -5,13 +5,29 @@ import { APP_TEXT } from './constants';
 import { usePurchaseFlow } from './use-purchase-flow';
 import styles from './app.module.scss';
 
-function LockIcon() {
+function LogoMark() {
   return (
-    <svg className={styles.lock} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"
-      />
+    <span className={styles.logoMark} aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M6 8h12l-1 12H7L6 8Z" strokeLinejoin="round" />
+        <path d="M9 8V7a3 3 0 0 1 6 0v1" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
+function ShieldCheckIcon() {
+  return (
+    <svg
+      className={styles.shield}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z" strokeLinejoin="round" />
+      <path d="m9 12 2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -23,18 +39,19 @@ export function App() {
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={styles.bar}>
-          <div className={styles.topRow}>
-            <p className={styles.brand}>{APP_TEXT.storeName}</p>
-            <p className={styles.secure}>
-              <LockIcon />
-              {APP_TEXT.securePayment}
-            </p>
-          </div>
-          <div className={styles.progress}>
-            <CheckoutProgress step={step} />
-          </div>
+          <p className={styles.brand}>
+            <LogoMark />
+            {APP_TEXT.storeName}
+          </p>
+          <span className={styles.secure} role="img" aria-label={APP_TEXT.securePayment}>
+            <ShieldCheckIcon />
+            <span className={styles.secureText}>{APP_TEXT.securePayment}</span>
+          </span>
         </div>
       </header>
+      <div className={styles.progress}>
+        <CheckoutProgress step={step} />
+      </div>
       <main className={styles.main}>
         {step === CheckoutStep.RESULT ? (
           <div className={styles.narrow}>
