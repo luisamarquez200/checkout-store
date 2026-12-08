@@ -43,6 +43,8 @@ export const TRANSACTION_TEXT = {
   outOfStock:
     'Tu pago fue aprobado, pero el producto se agotó mientras pagabas. Te contactaremos para el reembolso.',
   reference: 'Referencia',
+  quantity: (quantity: number) => `Cantidad: ${quantity}`,
+  deliverTo: 'Entrega',
   total: 'Total',
   card: 'Tarjeta',
   cardEnding: (lastFour: string) => `•••• ${lastFour}`,

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
@@ -7,6 +8,7 @@ import { Backdrop } from '@/shared/ui/backdrop';
 import { formatCurrency } from '@/shared/lib/format-currency';
 import { CARD_BRAND_NAME, CHECKOUT_TEXT } from '@/features/checkout/constants';
 import type { AcceptanceTokens } from '@/features/checkout/domain/acceptance-tokens';
+import { formatDeliveryAddress } from '@/features/checkout/domain/delivery-address';
 import type { DeliveryFormValues } from '@/features/checkout/domain/delivery-validation';
 import type { OrderSummary } from '@/features/checkout/domain/order-summary';
 import type { CardSummary } from '@/features/checkout/domain/prepared-card';
@@ -116,8 +118,10 @@ export function SummaryBackdrop({
   onPay,
   onEdit,
 }: SummaryBackdropProps) {
+  const consentHintId = useId();
+  const needsConsent = !consents.terms || !consents.personalData;
   const rows = [
-    { label: `${productName} · ${TEXT.product(quantity)}`, amount: amounts.productAmountInCents },
+    { label: TEXT.product(productName, quantity), amount: amounts.productAmountInCents },
     { label: TEXT.baseFee, amount: amounts.baseFeeInCents },
     { label: TEXT.deliveryFee, amount: amounts.deliveryFeeInCents },
   ];
@@ -152,7 +156,7 @@ export function SummaryBackdrop({
           <div>
             <dt className={styles.detailLabel}>{TEXT.deliverTo}</dt>
             <dd>
-              {delivery.fullName} · {delivery.addressLine}, {delivery.city}, {delivery.region}
+              {delivery.fullName} · {formatDeliveryAddress(delivery)}
             </dd>
           </div>
         </dl>
@@ -164,9 +168,20 @@ export function SummaryBackdrop({
         />
         {payError && <Alert tone="danger">{payError}</Alert>}
         <div className={styles.actions}>
-          <Button fullWidth disabled={!canPay} loading={isPaying} onClick={onPay}>
+          <Button
+            fullWidth
+            disabled={!canPay}
+            loading={isPaying}
+            aria-describedby={needsConsent ? consentHintId : undefined}
+            onClick={onPay}
+          >
             {TEXT.pay(formatCurrency(amounts.totalInCents, currency))}
           </Button>
+          {needsConsent && (
+            <p id={consentHintId} className={styles.hint}>
+              {TEXT.consentRequired}
+            </p>
+          )}
           <Button variant="ghost" fullWidth disabled={isPaying} onClick={onEdit}>
             {TEXT.edit}
           </Button>

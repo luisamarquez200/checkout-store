@@ -8,6 +8,11 @@
   align-items: flex-end;
   justify-content: center;
   background-color: var(--color-overlay);
+
+  @include breakpoints.from-tablet {
+    align-items: center;
+    padding: var(--space-5);
+  }
 }
 
 .frontLayer {
@@ -25,8 +30,9 @@
   animation: slide-up var(--duration-base) ease-out;
 
   @include breakpoints.from-tablet {
-    margin-bottom: var(--space-5);
+    padding-top: var(--space-5);
     border-radius: var(--radius-lg);
+    animation-name: fade-in;
   }
 }
 
@@ -36,6 +42,10 @@
   height: var(--space-1);
   background-color: var(--color-border);
   border-radius: var(--radius-full);
+
+  @include breakpoints.from-tablet {
+    display: none;
+  }
 }
 
 .title {
@@ -46,5 +56,11 @@
 @keyframes slide-up {
   from {
     transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }

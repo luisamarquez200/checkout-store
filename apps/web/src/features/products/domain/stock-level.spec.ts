@@ -1,7 +1,7 @@
 import {
   clampQuantity,
   MAX_QUANTITY_PER_ORDER,
-  purchasableQuantities,
+  maxPurchasableQuantity,
   StockLevel,
   stockLevelOf,
 } from './stock-level';
@@ -18,17 +18,17 @@ describe('stockLevelOf', () => {
   });
 });
 
-describe('purchasableQuantities', () => {
-  it('offers one option per unit in stock', () => {
-    expect(purchasableQuantities(2)).toEqual([1, 2]);
+describe('maxPurchasableQuantity', () => {
+  it('allows every unit in stock', () => {
+    expect(maxPurchasableQuantity(2)).toBe(2);
   });
 
-  it('caps the options per order', () => {
-    expect(purchasableQuantities(50)).toHaveLength(MAX_QUANTITY_PER_ORDER);
+  it('caps the quantity per order', () => {
+    expect(maxPurchasableQuantity(50)).toBe(MAX_QUANTITY_PER_ORDER);
   });
 
-  it('offers nothing when out of stock', () => {
-    expect(purchasableQuantities(0)).toEqual([]);
+  it('allows nothing when out of stock', () => {
+    expect(maxPurchasableQuantity(0)).toBe(0);
   });
 });
 

@@ -7,7 +7,8 @@ export interface ResultPageProps {
 
 /** Step 4: final (or still pending) status of the payment. */
 export function ResultPage({ onFinish }: ResultPageProps) {
-  const { transaction, copy, isOutOfStock, hasGivenUp, checkAgain } = useTransactionResult();
+  const { transaction, copy, item, deliveryAddress, isOutOfStock, hasGivenUp, checkAgain } =
+    useTransactionResult();
   if (!transaction || !copy) return null;
 
   return (
@@ -17,6 +18,9 @@ export function ResultPage({ onFinish }: ResultPageProps) {
       totalInCents={transaction.amounts.totalInCents}
       currency={transaction.currency}
       cardLastFour={transaction.card.lastFour}
+      item={item}
+      quantity={transaction.quantity}
+      deliveryAddress={deliveryAddress}
       isOutOfStock={isOutOfStock}
       hasGivenUp={hasGivenUp}
       onCheckAgain={checkAgain}

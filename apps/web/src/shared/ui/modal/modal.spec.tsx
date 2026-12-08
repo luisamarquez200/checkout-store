@@ -34,15 +34,18 @@ describe('Modal', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('opens as a labelled modal dialog and focuses its first control', async () => {
+  it('opens as a focused modal dialog and Tab reaches its first control', async () => {
     render(<Harness />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Abrir' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Pago con tarjeta' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(screen.getByRole('button', { name: 'Cerrar' })).toHaveFocus();
+    expect(dialog).toHaveFocus();
     expect(document.body.style.overflow).toBe('hidden');
+
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toHaveFocus();
   });
 
   it('keeps Tab inside the dialog in both directions', async () => {

@@ -3,10 +3,10 @@ import { cx } from '@/shared/lib/class-names';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { PriceTag } from '@/shared/ui/price-tag';
-import { Select } from '@/shared/ui/select';
+import { QuantityStepper } from '@/shared/ui/quantity-stepper';
 import type { Product } from '@/features/products/domain/product';
 import { PRODUCTS_TEXT } from '@/features/products/constants';
-import { purchasableQuantities } from '@/features/products/domain/stock-level';
+import { maxPurchasableQuantity } from '@/features/products/domain/stock-level';
 import { StockBadge } from './stock-badge';
 import styles from './product-card.module.scss';
 
@@ -22,8 +22,14 @@ export interface ProductCardProps {
   priority?: boolean;
 }
 
-const toOptions = (stock: number) =>
-  purchasableQuantities(stock).map((value) => ({ value: String(value), label: String(value) }));
+function CardIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+      <path d="M2.5 10h19M6.5 15h4" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export function ProductCard({
   product,
@@ -33,8 +39,8 @@ export function ProductCard({
   priority = false,
 }: ProductCardProps) {
   const titleId = useId();
-  const options = toOptions(product.stock);
-  const isAvailable = options.length > 0;
+  const maxQuantity = maxPurchasableQuantity(product.stock);
+  const isAvailable = maxQuantity > 0;
 
   return (
     <Card
@@ -62,19 +68,27 @@ export function ProductCard({
           {product.name}
         </h2>
         <p className={styles.description}>{product.description}</p>
-        <PriceTag amountInCents={product.priceInCents} currency={product.currency} size="lg" />
-        <div className={styles.actions}>
-          {isAvailable && (
-            <Select
-              label={PRODUCTS_TEXT.quantity}
-              options={options}
-              value={String(quantity)}
-              onChange={(event) => {
-                onQuantityChange(Number(event.target.value));
-              }}
-            />
-          )}
-          <Button fullWidth disabled={!isAvailable} onClick={onBuy}>
+        <div className={styles.purchase}>
+          <div className={styles.priceRow}>
+            <PriceTag amountInCents={product.priceInCents} currency={product.currency} size="lg" />
+            {isAvailable && (
+              <QuantityStepper
+                label={PRODUCTS_TEXT.quantity}
+                value={quantity}
+                max={maxQuantity}
+                onChange={onQuantityChange}
+                decrementLabel={PRODUCTS_TEXT.decreaseQuantity}
+                incrementLabel={PRODUCTS_TEXT.increaseQuantity}
+              />
+            )}
+          </div>
+          <Button
+            fullWidth
+            disabled={!isAvailable}
+            aria-label={PRODUCTS_TEXT.buyAccessible}
+            leftIcon={<CardIcon />}
+            onClick={onBuy}
+          >
             {PRODUCTS_TEXT.buy}
           </Button>
         </div>

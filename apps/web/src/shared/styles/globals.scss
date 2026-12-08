@@ -16,6 +16,13 @@ body {
   box-shadow: var(--focus-ring);
 }
 
+/* Headings and dialogs receive focus by script (tabIndex -1) only to be announced: no ring. */
+[tabindex='-1']:focus,
+[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

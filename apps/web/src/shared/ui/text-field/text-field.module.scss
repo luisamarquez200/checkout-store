@@ -22,6 +22,9 @@
 
   &:focus-within {
     border-color: var(--color-primary);
+  }
+
+  &:has(:focus-visible) {
     box-shadow: var(--focus-ring);
   }
 }

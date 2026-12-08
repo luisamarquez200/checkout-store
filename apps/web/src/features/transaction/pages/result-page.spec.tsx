@@ -7,6 +7,8 @@ import {
   POLL_INTERVAL_MS,
 } from '@/features/transaction/hooks/use-transaction-polling';
 import { initialTransactionState } from '@/features/transaction/store/transaction.slice';
+import { aProduct } from '@test/builders/product.builder';
+import { checkoutAtSummary, productsLoaded } from '@test/builders/state.builder';
 import { aTransaction } from '@test/builders/transaction.builder';
 import { FakeTransactionsApi } from '@test/fakes/fake-transactions-api';
 import { renderWithStore } from '@test/support/render-with-store';
@@ -57,6 +59,22 @@ describe('ResultPage', () => {
     expect(screen.getByText('CS-MIKX2Z1A-9F3A01BC')).toBeInTheDocument();
     expect(screen.getByText('•••• 4242')).toBeInTheDocument();
     expect(screen.getByText(/362\.900/)).toBeInTheDocument();
+  });
+
+  it('recaps the purchased product, its quantity and the delivery address', () => {
+    const transaction = aTransaction().withStatus(TransactionStatus.APPROVED).build();
+    const product = aProduct().withName('Teclado mecánico').build();
+    renderWithStore(<ResultPage onFinish={jest.fn()} />, {
+      preloadedState: {
+        products: productsLoaded([{ ...product, id: transaction.productId }]),
+        checkout: checkoutAtSummary(transaction.productId, transaction.quantity),
+        transaction: { ...initialTransactionState, current: transaction },
+      },
+    });
+
+    expect(screen.getByText('Teclado mecánico')).toBeInTheDocument();
+    expect(screen.getByText(`Cantidad: ${String(transaction.quantity)}`)).toBeInTheDocument();
+    expect(screen.getByText(/Calle 10 # 20-30/)).toBeInTheDocument();
   });
 
   it.each([

@@ -48,7 +48,7 @@ describe('App', () => {
     renderApp();
 
     expect(screen.getByText('Checkout Store')).toBeInTheDocument();
-    expect(screen.getByText('Pago seguro')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Pago 100\s%\sseguro$/ })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Teclado' })).toBeInTheDocument();
     expect(
       screen.queryByRole('navigation', { name: 'Pasos de la compra' }),

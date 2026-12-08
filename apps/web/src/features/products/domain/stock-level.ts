@@ -15,9 +15,9 @@ export const stockLevelOf = (stock: number): StockLevel => {
   return StockLevel.AVAILABLE;
 };
 
-/** Purchasable quantities: 1..min(stock, MAX_QUANTITY_PER_ORDER); empty when out of stock. */
-export const purchasableQuantities = (stock: number): number[] =>
-  Array.from({ length: Math.max(0, Math.min(stock, MAX_QUANTITY_PER_ORDER)) }, (_, i) => i + 1);
+/** Largest quantity one order can take: min(stock, MAX_QUANTITY_PER_ORDER); 0 when out of stock. */
+export const maxPurchasableQuantity = (stock: number): number =>
+  Math.max(0, Math.min(stock, MAX_QUANTITY_PER_ORDER));
 
 /** Keeps a chosen quantity valid after the stock changes (e.g. after a refetch). */
 export const clampQuantity = (quantity: number, stock: number): number =>
