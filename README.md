@@ -190,6 +190,8 @@ apps/web/src/
 
 **Resiliencia:** un listener del store guarda en `localStorage` (vía `safe-storage`) el paso, el producto elegido, los datos de entrega y la última transacción. Al recargar, la sesión se valida con Zod y se retoma: si estaba en el resumen vuelve al formulario de pago (el token no se guarda), y si la transacción sigue `PENDING` continúa el polling (cada 3 s, hasta 20 intentos, luego un botón para consultar de nuevo). Al terminar la compra la sesión se borra.
 
+**Catálogo:** grilla de 1 columna en móvil, 2 en tablet y 3 en escritorio, en un contenedor de máximo 1120 px. Las tarjetas son blancas con sombra suave y un único color de acento. Muestran la foto (máximo 240 px de alto), el nombre, la descripción cortada a 2 líneas, el precio, la cantidad y el botón de pago. El badge de stock se pone ámbar con 3 unidades o menos, y la tarjeta agotada queda en gris con el botón deshabilitado. El stepper aparece solo en los pasos 2 a 4.
+
 **Otros detalles:** doble clic protegido (el botón queda en `loading` y el thunk ignora un segundo pago en curso); errores de validación al salir del campo o al enviar, enlazados con `aria-describedby`; foco atrapado en modal y backdrop; el foco pasa al título del resultado; imágenes WebP con `width`/`height`, la principal con `fetchpriority="high"` y el resto `loading="lazy"`.
 
 **Aceptación de contratos:** la pasarela exige que el cliente acepte su política y la autorización de datos personales. El endpoint de la pasarela que entrega esos tokens no permite CORS desde el navegador, así que la API los reenvía en `GET /payments/acceptance-tokens`; el resumen muestra ambos enlaces y el pago se habilita solo con las dos casillas marcadas.
@@ -323,6 +325,17 @@ Las llaves de la pasarela se cargan una vez como `SecureString` en `/checkout-st
 | `PAYMENT_GATEWAY_BASE_URL`   | URL del sandbox                                                           |
 | `PAYMENT_GATEWAY_PUBLIC_KEY` | Llave **pública** de la pasarela                                          |
 | `BUDGET_EMAIL`               | Correo de la alerta de presupuesto                                        |
+
+## Créditos de imágenes
+
+Las fotos de producto son de [Unsplash](https://unsplash.com) bajo la [Licencia de Unsplash](https://unsplash.com/license) (uso libre, también comercial). Se recortaron en cuadrado y se convirtieron a WebP de 600 × 600.
+
+| Producto               | Foto                                                   | Autor                                                 |
+| ---------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
+| Audífonos inalámbricos | [lUMj2Zv5HUE](https://unsplash.com/photos/lUMj2Zv5HUE) | [Luke Peterson](https://unsplash.com/@ldpeterson11)   |
+| Parlante portátil      | [-WB52caEpmI](https://unsplash.com/photos/-WB52caEpmI) | [Lynda Sanchez](https://unsplash.com/@naive_eye)      |
+| Reloj inteligente      | [O43D6CYzxqM](https://unsplash.com/photos/O43D6CYzxqM) | [Auguras Pipiras](https://unsplash.com/@obuol)        |
+| Teclado mecánico       | [cVUPic1cbd4](https://unsplash.com/photos/cVUPic1cbd4) | [Martin Garrido](https://unsplash.com/@martingarrido) |
 
 ## Limitaciones conocidas
 
