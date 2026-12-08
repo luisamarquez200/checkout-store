@@ -24,8 +24,9 @@ export const TEST_CONFIG: AppConfig = {
 /** Boots the real Nest application with the given ports replaced by test doubles. */
 export const createTestApp = async (
   overrides: [token: symbol, value: unknown][],
+  config: AppConfig = TEST_CONFIG,
 ): Promise<INestApplication> => {
-  let builder = Test.createTestingModule({ imports: [AppModule.forRoot(TEST_CONFIG)] });
+  let builder = Test.createTestingModule({ imports: [AppModule.forRoot(config)] });
   for (const [token, value] of overrides) {
     builder = builder.overrideProvider(token).useValue(value);
   }

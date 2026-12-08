@@ -29,6 +29,7 @@ describe('loadLambdaConfig', () => {
           parameter('PAYMENT_GATEWAY_PUBLIC_KEY', 'pub_test_1'),
           parameter('PAYMENT_GATEWAY_PRIVATE_KEY', 'prv_test_1'),
           parameter('UNRELATED', 'ignored'),
+          { Value: 'without a name' },
         ],
         NextToken: 'page-2',
       })
@@ -68,5 +69,11 @@ describe('loadLambdaConfig', () => {
       ok: false,
       error: [`${SECRETS_PATH_VARIABLE} is required`],
     });
+  });
+
+  it('reads the process environment and a default SSM client when none are given', async () => {
+    const result = await loadLambdaConfig();
+
+    expect(result).toEqual({ ok: false, error: [`${SECRETS_PATH_VARIABLE} is required`] });
   });
 });
