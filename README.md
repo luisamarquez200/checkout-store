@@ -325,7 +325,7 @@ Las llaves de la pasarela se cargan una vez como `SecureString` en `/checkout-st
 
 ### Despliegue continuo (GitHub Actions + OIDC)
 
-`.github/workflows/deploy.yml` corre en cada push a `main` y también a mano. Hace lint, tests con cobertura, build, `cdk deploy` y `seed:missing`. No guarda access keys: asume el rol `checkout-store-github-deploy` por OIDC, y ese rol solo lo puede asumir este repositorio desde `main`. Necesita estas variables de repositorio (no son secretos):
+`.github/workflows/deploy.yml` corre en cada push a `main` y también a mano. Hace lint, tests con cobertura, build, `cdk deploy` y `seed:missing`. No guarda access keys: asume el rol `checkout-store-github-deploy` por OIDC, y ese rol solo lo puede asumir este repositorio desde `main`. El repositorio usa los _immutable subjects_ de GitHub, así que el `sub` del token lleva los IDs numéricos (`repo:luisamarquez200@21030183/checkout-store@1485167197:ref:refs/heads/main`): un repositorio renombrado o recreado con el mismo nombre no puede asumir el rol. Se consultan con `gh api repos/<owner>/<repo>/actions/oidc/customization/sub`. Necesita estas variables de repositorio (no son secretos):
 
 | Variable                     | Valor                                                                     |
 | ---------------------------- | ------------------------------------------------------------------------- |
