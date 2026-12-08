@@ -8,6 +8,8 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   fullWidth?: boolean;
   /** Keeps the label for layout, shows a spinner and blocks clicks (no double submit). */
   loading?: boolean;
+  /** Decorative icon before the label; give the button an aria-label if the label is shortened. */
+  leftIcon?: ReactNode;
   children: ReactNode;
 }
 
@@ -15,6 +17,7 @@ export function Button({
   variant = 'primary',
   fullWidth = false,
   loading = false,
+  leftIcon,
   disabled,
   type = 'button',
   className,
@@ -34,7 +37,14 @@ export function Button({
           <Spinner size="sm" />
         </span>
       )}
-      <span className={cx(loading && styles.hiddenLabel)}>{children}</span>
+      <span className={cx(styles.label, loading && styles.hiddenLabel)}>
+        {leftIcon && (
+          <span className={styles.icon} aria-hidden="true">
+            {leftIcon}
+          </span>
+        )}
+        {children}
+      </span>
     </button>
   );
 }

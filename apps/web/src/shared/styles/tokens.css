@@ -36,14 +36,18 @@
   --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
+  --font-size-button: 0.9375rem;
   --font-size-md: 1rem;
   --font-size-card-title: 1.125rem;
   --font-size-lg: 1.25rem;
   --font-size-price: 1.375rem;
   --font-size-xl: 1.5rem;
+  --font-size-page-title-sm: 1.375rem;
+  --font-size-page-title: 1.75rem;
   --font-size-2xl: 1.875rem;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
+  --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --line-height-tight: 1.2;
   --line-height-base: 1.5;
@@ -53,6 +57,8 @@
   --radius-md: 0.75rem;
   --radius-lg: 1.25rem;
   --radius-full: 999px;
+  /* Shared by cards, buttons and the quantity stepper so they read as one family. */
+  --radius-component: var(--radius-md);
   --shadow-sm: 0 1px 2px rgb(12 14 20 / 8%);
   --shadow-card: 0 1px 2px rgb(12 14 20 / 5%), 0 4px 14px rgb(12 14 20 / 6%);
   --shadow-card-hover: 0 2px 6px rgb(12 14 20 / 8%), 0 14px 28px rgb(12 14 20 / 10%);
@@ -62,10 +68,15 @@
 
   /* Sizes */
   --control-height: 3rem;
+  --button-height: 2.75rem;
+  --icon-size: 1.25rem;
+  --press-scale: 0.98;
   --content-max-width: 30rem;
   --page-max-width: 70rem;
-  --product-image-max-height: 15rem;
+  --header-height: 4rem;
+  --logo-size: 2.25rem;
   --thumbnail-size: 4rem;
+  --stepper-button-size: 2.25rem;
   --modal-max-width: 32rem;
 
   /* Motion */
@@ -73,12 +84,15 @@
   --duration-base: 220ms;
 
   /* Layers */
+  --z-header: 50;
   --z-backdrop: 100;
   --z-modal: 200;
 
   /* Breakpoints (reference; media queries use the mixins in breakpoints.scss) */
+  --breakpoint-small: 40rem;
   --breakpoint-tablet: 48rem;
   --breakpoint-desktop: 64rem;
+  --breakpoint-large: 75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

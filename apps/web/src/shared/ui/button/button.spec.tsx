@@ -39,4 +39,16 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Volver' })).toBeDisabled();
     expect(screen.getByRole('button')).not.toHaveAttribute('aria-busy');
   });
+
+  it('shows a decorative icon before the label', () => {
+    render(
+      <Button aria-label="Pagar con tarjeta de crédito" leftIcon={<svg data-testid="icon" />}>
+        Pagar con tarjeta
+      </Button>,
+    );
+
+    const button = screen.getByRole('button', { name: 'Pagar con tarjeta de crédito' });
+    expect(button).toHaveTextContent('Pagar con tarjeta');
+    expect(screen.getByTestId('icon').parentElement).toHaveAttribute('aria-hidden', 'true');
+  });
 });
