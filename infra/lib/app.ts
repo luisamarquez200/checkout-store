@@ -24,7 +24,7 @@ if (typeof budgetEmail === 'string' && budgetEmail.includes('@')) {
 
 new GithubOidcStack(app, 'CheckoutStore-GithubOidc', {
   env,
-  repository: 'luisamarquez200/checkout-store',
+  repository: 'luisamarquez200@21030183/checkout-store@1485167197',
   branch: 'main',
 });
 

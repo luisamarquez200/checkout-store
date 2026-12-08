@@ -9,7 +9,11 @@ import type { Construct } from 'constructs';
 import { TABLE_PREFIX } from './settings';
 
 export interface GithubOidcStackProps extends StackProps {
-  /** `owner/repo` allowed to deploy. */
+  /**
+   * Repository part of the OIDC `sub` claim allowed to deploy. With GitHub's immutable subjects
+   * it carries the numeric ids, `owner@ownerId/repo@repoId`, so a renamed or re-created
+   * repository with the same name cannot assume the role.
+   */
   repository: string;
   branch: string;
 }
