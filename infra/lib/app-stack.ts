@@ -27,8 +27,6 @@ import type { DataTables } from './data-stack';
 import {
   API_BUNDLE_ENTRY,
   FEES_IN_CENTS,
-  PAYMENT_GATEWAY_BASE_URL,
-  PAYMENT_GATEWAY_ORIGIN,
   REPO_ROOT,
   SECRETS_PATH,
   TABLE_PREFIX,
@@ -37,25 +35,30 @@ import {
 
 export interface AppStackProps extends StackProps {
   tables: DataTables;
+  paymentGatewayBaseUrl: URL;
 }
 
 /** The browser only talks to its own origin and, to tokenize the card, to the gateway. */
-export const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  `connect-src 'self' ${PAYMENT_GATEWAY_ORIGIN}`,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  'upgrade-insecure-requests',
-].join('; ');
+export const contentSecurityPolicy = (paymentGatewayOrigin: string): string =>
+  [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    `connect-src 'self' ${paymentGatewayOrigin}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    'upgrade-insecure-requests',
+  ].join('; ');
 
 /** Vite writes content-hashed bundles here, so they never change under the same name. */
 const HASHED_ASSETS_DIR = 'assets';
+/** Product photos keep their name when replaced, so they are cached for a day, not a year. */
+const IMAGES_DIR = 'images';
+const IMAGES_MAX_AGE = Duration.days(1);
 
 /** Nest's optional integrations it loads lazily; they are not installed, so not bundled. */
 const NEST_OPTIONAL_MODULES = [
@@ -70,8 +73,15 @@ const NEST_OPTIONAL_MODULES = [
 
 /** API (Lambda + HTTP API) and web (S3 + CloudFront) behind one CloudFront domain. */
 export class AppStack extends Stack {
-  constructor(scope: Construct, id: string, { tables, ...props }: AppStackProps) {
+  private readonly paymentGatewayBaseUrl: URL;
+
+  constructor(
+    scope: Construct,
+    id: string,
+    { tables, paymentGatewayBaseUrl, ...props }: AppStackProps,
+  ) {
     super(scope, id, props);
+    this.paymentGatewayBaseUrl = paymentGatewayBaseUrl;
 
     const api = this.createApi(tables);
     const distribution = this.createDistribution(api);
@@ -100,7 +110,7 @@ export class AppStack extends Stack {
         BASE_FEE_IN_CENTS: String(FEES_IN_CENTS.base),
         DELIVERY_FEE_IN_CENTS: String(FEES_IN_CENTS.delivery),
         DYNAMODB_TABLE_PREFIX: TABLE_PREFIX,
-        PAYMENT_GATEWAY_BASE_URL,
+        PAYMENT_GATEWAY_BASE_URL: this.paymentGatewayBaseUrl.href,
         PAYMENT_GATEWAY_TIMEOUT_MS: '8000',
         PAYMENT_GATEWAY_SECRETS_PATH: SECRETS_PATH,
       },
@@ -181,7 +191,10 @@ export class AppStack extends Stack {
     const webHeaders = new ResponseHeadersPolicy(this, 'WebHeaders', {
       securityHeadersBehavior: {
         ...securityHeaders,
-        contentSecurityPolicy: { contentSecurityPolicy: CONTENT_SECURITY_POLICY, override: true },
+        contentSecurityPolicy: {
+          contentSecurityPolicy: contentSecurityPolicy(this.paymentGatewayBaseUrl.origin),
+          override: true,
+        },
       },
       customHeadersBehavior: {
         customHeaders: [
@@ -226,7 +239,10 @@ export class AppStack extends Stack {
     return distribution;
   }
 
-  /** Hashed bundles are cached for a year; everything else is revalidated on every visit. */
+  /**
+   * Hashed bundles are cached for a year and product photos for a day (CloudFront and browsers
+   * follow the object's Cache-Control); everything else is revalidated on every visit.
+   */
   private deployWeb(bucket: Bucket, distribution: Distribution): void {
     const source = Source.asset(WEB_DIST);
     const assets = new BucketDeployment(this, 'WebAssetsDeployment', {
@@ -241,16 +257,24 @@ export class AppStack extends Stack {
       ],
       prune: true,
     });
+    const images = new BucketDeployment(this, 'WebImagesDeployment', {
+      sources: [source],
+      destinationBucket: bucket,
+      exclude: ['*'],
+      include: [`${IMAGES_DIR}/*`],
+      cacheControl: [CacheControl.setPublic(), CacheControl.maxAge(IMAGES_MAX_AGE)],
+      prune: true,
+    });
     const pages = new BucketDeployment(this, 'WebDeployment', {
       sources: [source],
       destinationBucket: bucket,
-      exclude: [`${HASHED_ASSETS_DIR}/*`],
+      exclude: [`${HASHED_ASSETS_DIR}/*`, `${IMAGES_DIR}/*`],
       cacheControl: [CacheControl.noCache()],
       distribution,
       distributionPaths: ['/*'],
       prune: true,
     });
     // The new index.html must never point to bundles that are not uploaded yet.
-    pages.node.addDependency(assets);
+    pages.node.addDependency(assets, images);
   }
 }
