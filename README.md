@@ -255,4 +255,59 @@ _Se actualiza al cerrar cada fase._
 
 ## Despliegue
 
-_Pendiente (fase 5): AWS CDK y GitHub Actions con OIDC._
+**URL pública:** https://dkzma7qhruc37.cloudfront.net (API en `/api/v1`, Swagger en `/api/docs`).
+
+```mermaid
+flowchart LR
+  U[Navegador] -->|HTTPS| CF[CloudFront<br/>headers de seguridad]
+  CF -->|/*  con caché| S3[(S3 privado<br/>SPA)]
+  CF -->|/api/*  sin caché| APIGW[API Gateway HTTP]
+  APIGW --> L[Lambda Node 24<br/>NestJS]
+  L --> DDB[(DynamoDB<br/>4 tablas)]
+  L -->|llaves SecureString| SSM[SSM Parameter Store]
+  L -->|llave privada| PG[Pasarela sandbox]
+  U -->|tokeniza la tarjeta<br/>llave pública| PG
+```
+
+Infraestructura en `infra/` con AWS CDK, en la región `us-east-2`. La organización de la cuenta solo permite los servicios regionales en esa región; CloudFront y Budgets son globales.
+
+| Stack                      | Recursos                                                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `CheckoutStore-Data`       | Tablas `products`, `customers` (GSI `by-email`), `transactions` (GSI `by-reference`) y `deliveries`, bajo demanda y con PITR |
+| `CheckoutStore-App`        | Lambda arm64 con la API empaquetada con esbuild, API Gateway HTTP con throttling, bucket S3 privado con OAC y CloudFront     |
+| `CheckoutStore-Budget`     | Presupuesto mensual de USD 5 con aviso por correo al 80 % real y al 100 % proyectado                                         |
+| `CheckoutStore-GithubOidc` | Proveedor OIDC de GitHub y el rol de despliegue                                                                              |
+
+Decisiones:
+
+- **Un solo dominio.** CloudFront sirve la SPA y reenvía `/api/*` a API Gateway. El front llama a `/api/v1` en su mismo origen, así que no necesita CORS ni compilarse con la URL de la API.
+- **`/api/*` sin caché** (`CachingDisabled`) y con `AllViewerExceptHostHeader`, para que el polling siempre vea el estado actual de la transacción.
+- **Headers de seguridad** con una Response Headers Policy: HSTS con preload, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y una CSP estricta. Su `connect-src` incluye el sandbox de la pasarela porque el navegador tokeniza la tarjeta directo con ella.
+- **Secretos en SSM.** Las llaves de la pasarela son parámetros `SecureString` en `/checkout-store/prod/*`. Se crean fuera de CloudFormation, así que nunca aparecen en plantillas, y la Lambda los lee al arrancar.
+- **IAM de mínimo privilegio.** La Lambda solo puede leer y escribir sus 4 tablas, leer su ruta de SSM y descifrar con KMS solo a través de SSM. El rol de GitHub solo puede asumir los roles del bootstrap de CDK y crear productos.
+- **El seed del despliegue no reinicia el stock.** `seed:missing` solo crea los productos que no existen.
+
+### Despliegue manual (desde la máquina local)
+
+```bash
+export AWS_PROFILE=<perfil>
+npm run build -w @checkout-store/api
+VITE_API_URL=/api/v1 npm run build -w @checkout-store/web        # usa apps/web/.env para la llave pública
+cd infra && npx cdk bootstrap                                      # una sola vez por cuenta y región
+npx cdk deploy --all -c budgetEmail=<correo>
+cd .. && AWS_REGION=us-east-2 DYNAMODB_ENDPOINT= DYNAMODB_TABLE_PREFIX=checkout-store-prod \
+  npm run seed:missing -w @checkout-store/api
+```
+
+Las llaves de la pasarela se cargan una vez como `SecureString` en `/checkout-store/prod/PAYMENT_GATEWAY_{PUBLIC_KEY,PRIVATE_KEY,INTEGRITY_SECRET,EVENTS_SECRET}`.
+
+### Despliegue continuo (GitHub Actions + OIDC)
+
+`.github/workflows/deploy.yml` corre en cada push a `main` y también a mano. Hace lint, tests con cobertura, build, `cdk deploy` y `seed:missing`. No guarda access keys: asume el rol `checkout-store-github-deploy` por OIDC, y ese rol solo lo puede asumir este repositorio desde `main`. Necesita estas variables de repositorio (no son secretos):
+
+| Variable                     | Valor                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `AWS_DEPLOY_ROLE_ARN`        | ARN del rol (salida `DeployRoleArn` del stack `CheckoutStore-GithubOidc`) |
+| `PAYMENT_GATEWAY_BASE_URL`   | URL del sandbox                                                           |
+| `PAYMENT_GATEWAY_PUBLIC_KEY` | Llave **pública** de la pasarela                                          |
+| `BUDGET_EMAIL`               | Correo de la alerta de presupuesto                                        |

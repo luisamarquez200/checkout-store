@@ -85,7 +85,8 @@ const appSchema = z
         .enum(LOG_LEVELS, { error: `must be one of ${LOG_LEVELS.join(', ')}` })
         .default(DEFAULT_LOG_LEVEL),
     ),
-    CORS_ORIGIN: requiredText,
+    /** Optional: behind CloudFront the web and the API share one origin and need no CORS. */
+    CORS_ORIGIN: optionalText,
     BASE_FEE_IN_CENTS: nonNegativeInteger(DEFAULT_BASE_FEE_IN_CENTS),
     DELIVERY_FEE_IN_CENTS: nonNegativeInteger(DEFAULT_DELIVERY_FEE_IN_CENTS),
     PAYMENT_GATEWAY_BASE_URL: baseUrl,
@@ -99,7 +100,10 @@ const appSchema = z
   .transform((env): AppConfig => ({
     port: env.PORT,
     logLevel: env.LOG_LEVEL,
-    corsOrigins: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
+    corsOrigins: (env.CORS_ORIGIN ?? '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
     fees: {
       baseFeeInCents: env.BASE_FEE_IN_CENTS,
       deliveryFeeInCents: env.DELIVERY_FEE_IN_CENTS,

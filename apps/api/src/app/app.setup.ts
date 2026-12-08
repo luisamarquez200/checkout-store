@@ -14,13 +14,15 @@ export function configureApp(app: INestApplication): INestApplication {
 
   app.useLogger(app.get(Logger));
   app.use(helmet());
-  app.enableCors({
-    origin: config.corsOrigins,
-    methods: ['GET', 'POST'],
-    allowedHeaders: ['Content-Type', CORRELATION_ID_HEADER],
-    exposedHeaders: [CORRELATION_ID_HEADER],
-    maxAge: 600,
-  });
+  if (config.corsOrigins.length > 0) {
+    app.enableCors({
+      origin: config.corsOrigins,
+      methods: ['GET', 'POST'],
+      allowedHeaders: ['Content-Type', CORRELATION_ID_HEADER],
+      exposedHeaders: [CORRELATION_ID_HEADER],
+      maxAge: 600,
+    });
+  }
   app.setGlobalPrefix(API_PREFIX);
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new HttpExceptionFilter());
