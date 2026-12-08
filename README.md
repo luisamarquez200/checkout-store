@@ -6,11 +6,19 @@ Tienda móvil que muestra un producto con su stock, cobra con tarjeta de crédit
 
 Para probar el pago se usan las tarjetas de prueba del sandbox: `4242 4242 4242 4242` (aprobada) o `4111 1111 1111 1111` (rechazada), con cualquier fecha futura y cualquier CVC de 3 dígitos.
 
-| Documento                                         | Contenido                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------- |
-| [Checklist e2e](docs/e2e/README.md)               | Escenarios probados a mano en el navegador, con capturas      |
-| [Colección Postman](docs/)                        | Colección y environments local y AWS                          |
-| [Limitaciones conocidas](#limitaciones-conocidas) | Lo que no resuelve esta versión y cómo se haría en producción |
+| Documento                                         | Contenido                                                         |
+| ------------------------------------------------- | ----------------------------------------------------------------- |
+| [Checklist e2e](docs/e2e/README.md)               | Escenarios probados a mano y capturas del flujo (móvil y desktop) |
+| [Colección Postman](docs/)                        | Colección y environments local y AWS                              |
+| [Limitaciones conocidas](#limitaciones-conocidas) | Lo que no resuelve esta versión y cómo se haría en producción     |
+
+## Capturas
+
+| Catálogo (1440 px)                                       | Resumen (375 px)                                                         | Pago aprobado (375 px)                                   |
+| -------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------- |
+| ![Catálogo en desktop](docs/e2e/desktop-1-productos.png) | ![Resumen con términos aceptados](docs/e2e/movil-4-resumen-terminos.png) | ![Pago aprobado en móvil](docs/e2e/movil-5-aprobado.png) |
+
+El flujo completo en móvil y desktop, incluido el pago rechazado, está en [`docs/e2e/`](docs/e2e/README.md#capturas).
 
 ## Stack
 
