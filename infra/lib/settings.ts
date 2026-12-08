@@ -15,3 +15,6 @@ export const FEES_IN_CENTS = { base: 500_000, delivery: 800_000 } as const;
 export const REPO_ROOT = path.resolve(__dirname, '..', '..');
 export const API_BUNDLE_ENTRY = path.join(REPO_ROOT, 'apps', 'api', 'dist', 'lambda.js');
 export const WEB_DIST = path.join(REPO_ROOT, 'apps', 'web', 'dist');
+
+/** The account's organization policy only allows the regional services in us-east-2. */
+export const DEPLOY_REGION = 'us-east-2';
