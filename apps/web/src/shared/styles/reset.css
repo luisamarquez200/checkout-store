@@ -20,6 +20,10 @@ dd {
   margin: 0;
 }
 
+legend {
+  padding: 0;
+}
+
 img,
 svg {
   display: block;
